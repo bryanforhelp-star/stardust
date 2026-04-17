@@ -1,16 +1,16 @@
 import { Suspense } from "react";
-import { BriefBuilder } from "./brief-builder";
+import { PitchComposer } from "./pitch-composer";
 
-export default function BriefBuilderPage() {
+export default function PitchComposerPage() {
   return (
     <Suspense
       fallback={
         <div className="mx-auto w-full max-w-[1440px] px-6 py-20 text-smoke">
-          Loading brief builder…
+          Loading pitch composer…
         </div>
       }
     >
-      <BriefBuilder />
+      <PitchComposer />
     </Suspense>
   );
 }

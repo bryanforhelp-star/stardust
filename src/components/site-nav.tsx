@@ -5,12 +5,10 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 
 const NAV = [
-  { href: "/intel", label: "Intel" },
-  { href: "/creators", label: "Creators" },
-  { href: "/brief/new", label: "Brief" },
-  { href: "/outreach", label: "Outreach" },
-  { href: "/campaigns", label: "Campaigns" },
-  { href: "/for-creators", label: "For creators" },
+  { href: "/brands", label: "Brands" },
+  { href: "/pitch/new", label: "Pitch" },
+  { href: "/inbox", label: "Inbox" },
+  { href: "/performance", label: "Performance" },
 ];
 
 export function SiteNav() {
@@ -22,24 +20,19 @@ export function SiteNav() {
         <Link href="/" className="flex items-center gap-2">
           <span className="inline-block size-3 rounded-full bg-accent" />
           <span className="text-[15px] font-semibold tracking-tight">Stardust</span>
-          <span className="mono text-[10px] text-smoke">v0.1</span>
+          <span className="mono text-[10px] text-smoke">for creators</span>
         </Link>
 
         <nav className="hidden md:flex items-center gap-1">
           {NAV.map((item) => {
-            const active =
-              item.href === "/"
-                ? path === "/"
-                : path?.startsWith(item.href);
+            const active = path?.startsWith(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
                   "rounded-full px-3 py-1.5 text-[13px] transition-colors",
-                  active
-                    ? "bg-ink text-paper"
-                    : "text-ash hover:bg-bone",
+                  active ? "bg-ink text-paper" : "text-ash hover:bg-bone",
                 )}
               >
                 {item.label}
@@ -51,13 +44,13 @@ export function SiteNav() {
         <div className="ml-auto flex items-center gap-2">
           <span className="chip hidden sm:inline-flex">
             <span className="size-1.5 rounded-full bg-good" />
-            Prototype · mock data
+            3 warm · 12 in-flight
           </span>
           <Link
-            href="/brief/new"
+            href="/pitch/new"
             className="rounded-full bg-accent px-3 py-1.5 text-[13px] font-medium text-accent-ink hover:opacity-90"
           >
-            New brief
+            New pitch
           </Link>
         </div>
       </div>
