@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import {
   BRANDS,
   analyzeBrand,
-  gapsForBrand,
+  anglesForBrand,
   adsForBrand,
   brandById,
   type Brand,
-  type Gap,
+  type PitchAngle,
 } from "@/lib/fixtures/brands";
 import { CREATORS } from "@/lib/fixtures/creators";
 import { mockPitch, scorePitchFit, type Channel } from "@/lib/mock-ai";
@@ -27,6 +27,7 @@ import {
   Camera,
   Hash,
   Zap,
+  TrendingUp,
   Shield,
   AlertTriangle,
   CheckCircle2,
@@ -43,27 +44,31 @@ const CHANNELS: { id: Channel; label: string; icon: typeof Mail }[] = [
 export function PitchComposer() {
   const params = useSearchParams();
   const initialBrand = params?.get("brand") ?? BRANDS[0].id;
-  const initialGap = Number(params?.get("gap") ?? 0);
+  const parsedAngle = Number(
+    params?.get("angle") ?? params?.get("gap") ?? 0,
+  );
 
   const [brandId, setBrandId] = useState(initialBrand);
-  const [gapIdx, setGapIdx] = useState<number>(
-    Number.isFinite(initialGap) ? initialGap : 0,
+  const [angleIdx, setAngleIdx] = useState<number>(
+    Number.isFinite(parsedAngle) ? parsedAngle : 0,
   );
   const [channel, setChannel] = useState<Channel>("email");
   const creator = CREATORS[0];
 
   const brand = brandById(brandId) ?? BRANDS[0];
   const pattern = analyzeBrand(brand);
-  const gaps = gapsForBrand(brand);
+  const angles = anglesForBrand(brand);
   const ads = adsForBrand(brand);
-  const gap = gaps[gapIdx] ?? gaps[0];
+  const angle = angles[angleIdx] ?? angles[0];
 
-  if (!gap) {
+  if (!angle) {
     return (
       <div className="mx-auto w-full max-w-[900px] px-6 py-20 text-center">
-        <div className="display text-4xl">No gaps available for this brand.</div>
+        <div className="display text-4xl">
+          No pitch ideas for this brand yet.
+        </div>
         <p className="mt-3 text-smoke">
-          Pick a different brand with open angles.
+          Pick a different brand with more signal.
         </p>
         <Link
           href="/brands"
@@ -77,7 +82,6 @@ export function PitchComposer() {
 
   return (
     <div className="mx-auto grid w-full max-w-[1440px] gap-6 px-6 py-10 lg:grid-cols-12">
-      {/* Left: brand intel + gap context */}
       <aside className="lg:col-span-4">
         <div className="sticky top-20 flex flex-col gap-5">
           <div className="rounded-3xl border border-line-strong bg-bone p-5">
@@ -88,7 +92,7 @@ export function PitchComposer() {
               value={brandId}
               onChange={(e) => {
                 setBrandId(e.target.value);
-                setGapIdx(0);
+                setAngleIdx(0);
               }}
               className="mt-2 w-full rounded-xl border border-line-strong bg-paper px-3.5 py-2.5 text-[14px] outline-none focus:border-ink"
             >
@@ -142,29 +146,30 @@ export function PitchComposer() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-accent/40 bg-accent-soft/30 p-5">
-            <div className="flex items-center gap-2">
-              <Zap className="size-3.5 text-accent" />
-              <div className="mono text-[10px] uppercase tracking-wider text-accent">
-                Your angle · gap {gapIdx + 1} of {gaps.length}
-              </div>
-            </div>
-            <div className="display mt-2 text-2xl">{gap.title}</div>
-            <div className="mt-2 text-[13px] text-ash">{gap.why}</div>
-            <div className="mt-3 rounded-xl bg-paper p-3 text-[13px] italic">
-              {gap.concept}
-            </div>
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {gaps.map((_g, i) => (
-                <button
-                  key={i}
-                  onClick={() => setGapIdx(i)}
-                  className={cn("chip", i === gapIdx ? "chip-accent" : "")}
-                >
-                  gap {i + 1}
-                </button>
-              ))}
-            </div>
+          <AngleCard angle={angle} idx={angleIdx} total={angles.length} />
+
+          <div className="flex flex-wrap gap-1.5">
+            {angles.map((a, i) => (
+              <button
+                key={i}
+                onClick={() => setAngleIdx(i)}
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px]",
+                  i === angleIdx
+                    ? a.kind === "gap"
+                      ? "border-accent bg-accent text-accent-ink"
+                      : "border-good bg-good text-paper"
+                    : "border-line-strong hover:border-ink",
+                )}
+              >
+                {a.kind === "gap" ? (
+                  <Zap className="size-2.5" />
+                ) : (
+                  <TrendingUp className="size-2.5" />
+                )}
+                idea {i + 1}
+              </button>
+            ))}
           </div>
 
           <div className="rounded-3xl border border-line-strong bg-paper p-5">
@@ -187,7 +192,10 @@ export function PitchComposer() {
               </span>{" "}
               hooks dominate
               {pattern.copyBlocksOveruse.length ? (
-                <> · {pattern.copyBlocksOveruse.join(" + ")} on repeat</>
+                <>
+                  {" "}
+                  · {pattern.copyBlocksOveruse.join(" + ")} on repeat
+                </>
               ) : null}
               .
             </div>
@@ -195,50 +203,63 @@ export function PitchComposer() {
         </div>
       </aside>
 
-      {/* Right: draft */}
       <div className="lg:col-span-8">
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center gap-3">
-            <span className="chip">
-              <Sparkles className="size-3" /> AI pitch composer
-            </span>
-            <span className="mono text-[10px] text-smoke">
-              Grounded in a gap they haven&rsquo;t tested · fit-scored before send
-            </span>
-          </div>
-          <h1 className="display text-4xl md:text-5xl leading-[0.95]">
-            A pitch that did the <span className="italic">homework.</span>
-          </h1>
+        {/* key remounts DraftArea whenever brand/angle/channel changes so its
+            internal state resets without any setState-in-effect pattern */}
+        <DraftArea
+          key={`${brandId}-${angleIdx}-${channel}`}
+          brand={brand}
+          angle={angle}
+          creator={creator}
+          channel={channel}
+          setChannel={setChannel}
+        />
+      </div>
+    </div>
+  );
+}
 
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="mono text-[10px] uppercase tracking-wider text-smoke">
-              Channel
-            </span>
-            {CHANNELS.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                onClick={() => setChannel(id)}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px]",
-                  channel === id
-                    ? "border-ink bg-ink text-paper"
-                    : "border-line-strong hover:border-ink",
-                )}
-              >
-                <Icon className="size-3.5" />
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <DraftArea
-            key={`${brand.id}-${gapIdx}-${channel}`}
-            brand={brand}
-            gap={gap}
-            creator={creator}
-            channel={channel}
-          />
+function AngleCard({
+  angle,
+  idx,
+  total,
+}: {
+  angle: PitchAngle;
+  idx: number;
+  total: number;
+}) {
+  const isGap = angle.kind === "gap";
+  return (
+    <div
+      className={cn(
+        "rounded-3xl border p-5",
+        isGap
+          ? "border-accent/40 bg-accent-soft/30"
+          : "border-good/40 bg-good/5",
+      )}
+    >
+      <div className="flex items-center gap-2">
+        <span
+          className={cn(
+            "mono inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wider",
+            isGap ? "bg-accent text-accent-ink" : "bg-good text-paper",
+          )}
+        >
+          {isGap ? (
+            <Zap className="size-2.5" />
+          ) : (
+            <TrendingUp className="size-2.5" />
+          )}
+          {isGap ? "Gap" : "Amplifier"}
+        </span>
+        <div className="mono text-[10px] uppercase tracking-wider text-smoke">
+          Idea {idx + 1} of {total}
         </div>
+      </div>
+      <div className="display mt-2 text-2xl">{angle.title}</div>
+      <div className="mt-2 text-[13px] text-ash">{angle.why}</div>
+      <div className="mt-3 rounded-xl bg-paper p-3 text-[13px] italic">
+        {angle.concept}
       </div>
     </div>
   );
@@ -246,64 +267,98 @@ export function PitchComposer() {
 
 function DraftArea({
   brand,
-  gap,
+  angle,
   creator,
   channel,
+  setChannel,
 }: {
   brand: Brand;
-  gap: Gap;
+  angle: PitchAngle;
   creator: Creator;
   channel: Channel;
+  setChannel: (c: Channel) => void;
 }) {
   const generated = useMemo(
-    () => mockPitch({ brand, gap, creator, channel }),
-    [brand, gap, creator, channel],
+    () => mockPitch({ brand, gap: angle, creator, channel }),
+    [brand, angle, creator, channel],
   );
 
-  const [editedPitch, setEditedPitch] = useState<string | null>(null);
   const [streamedChars, setStreamedChars] = useState(0);
-  const [done, setDone] = useState(false);
+  const [streaming, setStreaming] = useState(true);
+  const [editedPitch, setEditedPitch] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
-  const streamRef = useRef<number | null>(null);
 
-  const pitch = editedPitch ?? generated;
-  const fit = useMemo(
-    () => scorePitchFit({ pitch, brand, gap, creator }),
-    [pitch, brand, gap, creator],
-  );
-
+  // drive streaming via an interval — setState happens in the callback, not
+  // synchronously in the effect body.
   useEffect(() => {
+    if (!streaming) return;
     const target = generated.length;
+    const step = Math.max(4, Math.round(target / 90));
     const id = window.setInterval(() => {
       setStreamedChars((c) => {
-        const next = c + Math.max(4, Math.round(target / 100));
+        const next = Math.min(c + step, target);
         if (next >= target) {
           window.clearInterval(id);
-          setDone(true);
-          return target;
+          setStreaming(false);
         }
         return next;
       });
     }, 18);
-    streamRef.current = id;
     return () => window.clearInterval(id);
-    // this effect is keyed to the DraftArea instance (via parent key) so it only runs on mount
-  }, [generated]);
+  }, [streaming, generated.length]);
+
+  const pitch = editedPitch ?? generated;
+  const fit = scorePitchFit({ pitch, brand, gap: angle, creator });
 
   return (
-    <>
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-3">
+        <span className="chip">
+          <Sparkles className="size-3" /> AI pitch composer
+        </span>
+        <span className="mono text-[10px] text-smoke">
+          Grounded in a specific idea · fit-scored before send
+        </span>
+      </div>
+      <h1 className="display text-4xl md:text-5xl leading-[0.95]">
+        A pitch that did the <span className="italic">homework.</span>
+      </h1>
+
+      <div className="flex flex-wrap items-center gap-2 pt-1">
+        <span className="mono text-[10px] uppercase tracking-wider text-smoke">
+          Channel
+        </span>
+        {CHANNELS.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            onClick={() => setChannel(id)}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px]",
+              channel === id
+                ? "border-ink bg-ink text-paper"
+                : "border-line-strong hover:border-ink",
+            )}
+          >
+            <Icon className="size-3.5" />
+            {label}
+          </button>
+        ))}
+      </div>
+
       <div className="mt-2 overflow-hidden rounded-3xl border border-line-strong bg-paper">
         <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-          {done ? (
-            <span className="chip">
-              <CheckCircle2 className="size-3 text-good" /> draft ready
-            </span>
-          ) : (
-            <span className="chip chip-accent">
-              <span className="blink">●</span> drafting
-            </span>
-          )}
+          <div className="flex items-center gap-2">
+            {streaming ? (
+              <span className="chip chip-accent">
+                <span className="blink">●</span> drafting
+              </span>
+            ) : (
+              <span className="chip">
+                <CheckCircle2 className="size-3 text-good" /> draft ready
+              </span>
+            )}
+          </div>
           <div className="mono ml-auto text-[10px] text-smoke">
             {pitch.length} chars
           </div>
@@ -324,7 +379,7 @@ function DraftArea({
             {copied ? "Copied" : "Copy"}
           </button>
         </div>
-        {!done ? (
+        {streaming ? (
           <pre className="scroll-thin min-h-[46vh] overflow-auto whitespace-pre-wrap bg-bone p-6 font-sans text-[14.5px] leading-relaxed">
             {generated.slice(0, streamedChars)}
             <span className="blink text-accent">▌</span>
@@ -372,7 +427,7 @@ function DraftArea({
           onClick={() => {
             setEditedPitch(null);
             setStreamedChars(0);
-            setDone(false);
+            setStreaming(true);
           }}
           className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-4 py-2.5 text-[13px] hover:border-ink"
         >
@@ -385,7 +440,7 @@ function DraftArea({
           see full brand intel →
         </Link>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -399,7 +454,11 @@ function FitPanel({ fit }: { fit: ReturnType<typeof scorePitchFit> }) {
       : "border-hot bg-hot/10 text-hot";
 
   const Icon =
-    verdict === "green" ? Shield : verdict === "warning" ? AlertTriangle : Shield;
+    verdict === "green"
+      ? Shield
+      : verdict === "warning"
+      ? AlertTriangle
+      : Shield;
 
   return (
     <div

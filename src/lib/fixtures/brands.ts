@@ -463,3 +463,74 @@ function whatDermistSays(brand: Brand) {
   if (brand.niche === "finance") return "your CPA isn't allowed to tell you this";
   return "the thing the industry doesn't want you to know";
 }
+
+// --- Amplifiers — double down on what IS working ---
+
+export type Amplifier = {
+  title: string;
+  why: string;
+  concept: string;
+};
+
+export function amplifiersForBrand(brand: Brand): Amplifier[] {
+  const pattern = analyzeBrand(brand);
+  const ads = adsForBrand(brand);
+  const amps: Amplifier[] = [];
+
+  // Amplify the dominant hook with a creator spin
+  const dominant = pattern.dominantHook;
+  if (pattern.hookCounts[dominant] > 0) {
+    const bestAd = [...ads]
+      .filter((a) => a.hookType === dominant)
+      .sort((a, b) => b.hookStrength - a.hookStrength)[0];
+    amps.push({
+      title: `Double down on ${dominant.replace("-", " ")} — your spin`,
+      why: `Their ${dominant.replace("-", " ")} hooks are their top performers (longest days live). You can execute the same pattern in a new voice and land in their working lane.`,
+      concept: bestAd
+        ? `Same ${dominant.replace("-", " ")} structure as "${bestAd.hookCopy}" — but delivered in your style with a fresh mechanism.`
+        : `A ${dominant.replace("-", " ")} hook delivered in your voice, matching the format they already trust.`,
+    });
+  }
+
+  // Amplify an overused block — show you "get" their lever
+  if (pattern.copyBlocksOveruse.length > 0) {
+    const block = pattern.copyBlocksOveruse[0];
+    amps.push({
+      title: `Lean into their ${block} lever`,
+      why: `Every ad they've shipped uses a strong ${block} beat — it's their muscle. A pitch that executes ${block} sharper than their last one is an easy yes.`,
+      concept: `Pitch a concept that delivers a more ${block === "proof" ? "specific, time-stamped" : "vivid, visual"} ${block} moment than their most-recent ad.`,
+    });
+  }
+
+  // Amplify against an archetype they've booked
+  if (brand.bought.length > 0) {
+    amps.push({
+      title: `Match an archetype they've already paid for`,
+      why: `They've booked ${brand.bought.slice(0, 2).join(" and ")}. You fit that lane naturally — it's a short leap from "we loved X" to "let's try you."`,
+      concept: `Reference a specific past creator archetype and propose a fresh variation — same lane, your craft.`,
+    });
+  }
+
+  return amps.slice(0, 3);
+}
+
+// Unified pitch angles = gaps + amplifiers (labeled by kind)
+export type PitchAngle =
+  | (Gap & { kind: "gap" })
+  | (Amplifier & { kind: "amplifier" });
+
+export function anglesForBrand(brand: Brand): PitchAngle[] {
+  const gaps = gapsForBrand(brand).map((g) => ({ ...g, kind: "gap" as const }));
+  const amps = amplifiersForBrand(brand).map((a) => ({
+    ...a,
+    kind: "amplifier" as const,
+  }));
+  // interleave so creators see both kinds
+  const out: PitchAngle[] = [];
+  const max = Math.max(gaps.length, amps.length);
+  for (let i = 0; i < max; i++) {
+    if (gaps[i]) out.push(gaps[i]);
+    if (amps[i]) out.push(amps[i]);
+  }
+  return out;
+}

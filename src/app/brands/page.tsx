@@ -2,11 +2,17 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { BRANDS, analyzeBrand, gapsForBrand, adsForBrand, type Brand } from "@/lib/fixtures/brands";
+import {
+  BRANDS,
+  anglesForBrand,
+  adsForBrand,
+  type Brand,
+} from "@/lib/fixtures/brands";
 import { ALL_NICHES, NICHE_META } from "@/lib/fixtures/niches";
-import type { Niche } from "@/lib/types";
+import type { Niche, Ad } from "@/lib/types";
 import { FilterGroup } from "@/components/filters";
-import { Search, Target, ArrowRight, Zap } from "lucide-react";
+import { Thumb } from "@/components/thumb";
+import { Search, ArrowRight, Zap, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 type BudgetFilter = "all" | "scrappy" | "mid" | "enterprise";
@@ -14,17 +20,21 @@ type BudgetFilter = "all" | "scrappy" | "mid" | "enterprise";
 export default function BrandsPage() {
   const [niche, setNiche] = useState<Niche | "all">("all");
   const [budget, setBudget] = useState<BudgetFilter>("all");
-  const [sort, setSort] = useState<"gap-count" | "budget" | "activity">(
-    "gap-count",
-  );
+  const [sort, setSort] = useState<"ideas" | "budget" | "activity">("ideas");
   const [q, setQ] = useState("");
 
   const rows = useMemo(() => {
     let list = BRANDS.map((b) => {
-      const pattern = analyzeBrand(b);
-      const gaps = gapsForBrand(b);
+      const angles = anglesForBrand(b);
       const ads = adsForBrand(b);
-      return { brand: b, pattern, gaps, adCount: ads.length };
+      return {
+        brand: b,
+        gapCount: angles.filter((a) => a.kind === "gap").length,
+        ampCount: angles.filter((a) => a.kind === "amplifier").length,
+        topAngle: angles[0]?.title ?? "",
+        topKind: angles[0]?.kind ?? "gap",
+        ads,
+      };
     });
 
     list = list.filter(({ brand }) => {
@@ -40,12 +50,14 @@ export default function BrandsPage() {
       return true;
     });
 
-    if (sort === "gap-count")
-      list = list.sort((a, b) => b.gaps.length - a.gaps.length);
+    if (sort === "ideas")
+      list = list.sort(
+        (a, b) => b.gapCount + b.ampCount - (a.gapCount + a.ampCount),
+      );
     if (sort === "budget")
       list = list.sort((a, b) => b.brand.rateRangeMax - a.brand.rateRangeMax);
     if (sort === "activity")
-      list = list.sort((a, b) => b.adCount - a.adCount);
+      list = list.sort((a, b) => b.ads.length - a.ads.length);
 
     return list;
   }, [niche, budget, sort, q]);
@@ -54,20 +66,18 @@ export default function BrandsPage() {
     <div className="mx-auto w-full max-w-[1440px] px-6 py-10">
       <div className="flex flex-col gap-5 pb-6">
         <div className="flex items-center gap-3">
-          <span className="chip">
-            <Target className="size-3" /> Brands to pitch
-          </span>
+          <span className="chip">Brands</span>
           <span className="mono text-[10px] text-smoke">
-            {BRANDS.length} brands · ranked by gap opportunity
+            {BRANDS.length} brands · pre-audited · ranked by pitch ideas
           </span>
         </div>
         <h1 className="display text-5xl md:text-7xl">
-          Pick who you&rsquo;re pitching. <span className="italic">We did the homework.</span>
+          Who are you pitching <span className="italic">today?</span>
         </h1>
         <p className="max-w-2xl text-lg text-ash">
-          Every brand comes pre-audited: their dominant hooks, the angles they
-          repeat, and the gaps they haven&rsquo;t tested. Pick one and we&rsquo;ll draft
-          the pitch grounded in a specific gap.
+          Every brand comes with their ad library, the hooks they over-index on,
+          and 2–4 pitch ideas we think you could win with. Click a card to see
+          everything.
         </p>
       </div>
 
@@ -79,7 +89,9 @@ export default function BrandsPage() {
               options={ALL_NICHES}
               value={niche}
               onChange={setNiche}
-              formatOption={(n) => `${NICHE_META[n].emoji} ${NICHE_META[n].label}`}
+              formatOption={(n) =>
+                `${NICHE_META[n].emoji} ${NICHE_META[n].label}`
+              }
             />
             <FilterGroup<"scrappy" | "mid" | "enterprise">
               label="Budget tier"
@@ -95,35 +107,28 @@ export default function BrandsPage() {
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Search brands, voice, archetypes"
+                placeholder="Search brands"
                 className="bg-transparent text-[13px] outline-none placeholder:text-smoke"
               />
             </div>
             <select
               value={sort}
               onChange={(e) =>
-                setSort(e.target.value as "gap-count" | "budget" | "activity")
+                setSort(e.target.value as "ideas" | "budget" | "activity")
               }
               className="rounded-full border border-line-strong bg-paper px-3 py-1.5 text-[13px] outline-none"
             >
-              <option value="gap-count">Sort: gap opportunity</option>
+              <option value="ideas">Sort: most pitch ideas</option>
               <option value="budget">Sort: budget ceiling</option>
-              <option value="activity">Sort: recent activity</option>
+              <option value="activity">Sort: most active</option>
             </select>
           </div>
         </div>
       </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {rows.map(({ brand, pattern, gaps, adCount }) => (
-          <BrandCard
-            key={brand.id}
-            brand={brand}
-            gapCount={gaps.length}
-            topGap={gaps[0]?.title ?? ""}
-            dominantHook={pattern.dominantHook}
-            adCount={adCount}
-          />
+        {rows.map((row) => (
+          <BrandCard key={row.brand.id} {...row} />
         ))}
       </div>
 
@@ -140,93 +145,122 @@ export default function BrandsPage() {
 function BrandCard({
   brand,
   gapCount,
-  topGap,
-  dominantHook,
-  adCount,
+  ampCount,
+  topAngle,
+  topKind,
+  ads,
 }: {
   brand: Brand;
   gapCount: number;
-  topGap: string;
-  dominantHook: string;
-  adCount: number;
+  ampCount: number;
+  topAngle: string;
+  topKind: "gap" | "amplifier";
+  ads: Ad[];
 }) {
   const budgetTone =
     brand.budgetTier === "enterprise"
-      ? "bg-good"
+      ? "bg-good text-paper"
       : brand.budgetTier === "mid"
-      ? "bg-accent"
-      : "bg-smoke";
+      ? "bg-accent text-accent-ink"
+      : "bg-smoke text-paper";
 
   return (
     <Link
       href={`/brands/${brand.id}`}
-      className="bump group flex flex-col gap-4 rounded-2xl border border-line-strong bg-paper p-5 hover:border-ink"
+      className="bump group flex flex-col overflow-hidden rounded-2xl border border-line-strong bg-paper hover:border-ink"
     >
-      <div className="flex items-start justify-between gap-3">
+      {/* Ad library strip — leads with their actual ads */}
+      <div className="relative bg-bone">
+        <div className="grid grid-cols-3 gap-1.5 p-3">
+          {ads.slice(0, 3).map((a) => (
+            <Thumb
+              key={a.id}
+              tint={a.thumbTint}
+              frames={a.frames}
+              ratio="4/5"
+            />
+          ))}
+          {ads.length === 0 ? (
+            <div className="col-span-3 flex h-24 items-center justify-center text-[11px] text-smoke">
+              No ads tracked yet
+            </div>
+          ) : null}
+        </div>
+        <div className="absolute bottom-2 right-3 mono rounded-full bg-ink/80 px-2 py-0.5 text-[10px] text-paper">
+          {ads.length} ads live
+        </div>
+      </div>
+
+      {/* Brand line */}
+      <div className="flex items-center gap-3 p-4">
         <div
-          className="flex size-12 items-center justify-center rounded-xl"
+          className="flex size-10 shrink-0 items-center justify-center rounded-lg"
           style={{ background: brand.logoTint }}
         >
-          <span className="mono text-[12px] font-bold text-paper mix-blend-screen">
+          <span className="mono text-[11px] font-bold text-paper mix-blend-screen">
             {brand.initials}
           </span>
         </div>
-        <div
+        <div className="min-w-0 flex-1">
+          <div className="text-[15px] font-semibold">{brand.name}</div>
+          <div className="mono text-[10px] text-smoke">
+            {NICHE_META[brand.niche].emoji} {NICHE_META[brand.niche].label} ·{" "}
+            {brand.domain}
+          </div>
+        </div>
+        <span
           className={cn(
-            "mono rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wider text-paper",
+            "mono rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wider",
             budgetTone,
           )}
         >
           {brand.budgetTier}
-        </div>
+        </span>
       </div>
 
-      <div>
-        <div className="text-[15px] font-semibold">{brand.name}</div>
-        <div className="mono text-[10px] text-smoke">
-          {NICHE_META[brand.niche].emoji} {NICHE_META[brand.niche].label} · {brand.domain}
-        </div>
-      </div>
-
-      <p className="line-clamp-2 min-h-[2.6rem] text-[13px] text-ash">{brand.voice}</p>
-
-      <div className="h-px w-full bg-line" />
-
-      <div className="grid grid-cols-3 gap-2 text-[11px]">
-        <div className="rounded-lg bg-bone p-2">
-          <div className="mono text-[9px] text-smoke">ADS LIVE</div>
-          <div className="font-semibold">{adCount}</div>
-        </div>
-        <div className="rounded-lg bg-bone p-2">
-          <div className="mono text-[9px] text-smoke">DOMINANT HOOK</div>
-          <div className="truncate font-semibold">
-            {dominantHook.replace("-", " ")}
-          </div>
-        </div>
-        <div className="rounded-lg bg-accent-soft/60 p-2">
-          <div className="mono text-[9px] text-accent">GAPS</div>
-          <div className="font-semibold text-accent">{gapCount}</div>
-        </div>
-      </div>
-
-      {topGap ? (
-        <div className="flex items-start gap-2 rounded-xl border border-dashed border-accent/60 bg-accent-soft/30 p-3 text-[12.5px]">
-          <Zap className="mt-0.5 size-3.5 shrink-0 text-accent" />
+      {/* Top pitch idea */}
+      {topAngle ? (
+        <div
+          className={cn(
+            "mx-4 mb-4 flex items-start gap-2 rounded-xl border border-dashed p-3 text-[12.5px]",
+            topKind === "gap"
+              ? "border-accent/60 bg-accent-soft/30"
+              : "border-good/40 bg-good/5",
+          )}
+        >
+          {topKind === "gap" ? (
+            <Zap className="mt-0.5 size-3.5 shrink-0 text-accent" />
+          ) : (
+            <TrendingUp className="mt-0.5 size-3.5 shrink-0 text-good" />
+          )}
           <div className="flex-1">
-            <div className="mono text-[9px] uppercase tracking-wider text-accent">
-              Top gap
+            <div className="mono text-[9px] uppercase tracking-wider text-smoke">
+              {topKind === "gap"
+                ? "Top pitch idea · gap"
+                : "Top pitch idea · amplifier"}
             </div>
-            <div className="mt-0.5 font-medium">{topGap}</div>
+            <div className="mt-0.5 font-medium">{topAngle}</div>
           </div>
         </div>
       ) : null}
 
-      <div className="mt-auto flex items-center justify-between pt-1 text-[12px]">
-        <span className="mono text-smoke">
-          ${(brand.rateRangeMin / 1000).toFixed(1)}–${(brand.rateRangeMax / 1000).toFixed(1)}K
-        </span>
-        <span className="inline-flex items-center gap-1 text-accent group-hover:translate-x-0.5">
-          Open intel <ArrowRight className="size-3.5" />
+      {/* Bottom meta */}
+      <div className="mt-auto flex items-center justify-between border-t border-line px-4 py-3 text-[11.5px]">
+        <div className="flex items-center gap-1.5">
+          {gapCount > 0 ? (
+            <span className="mono inline-flex items-center gap-1 text-accent">
+              <Zap className="size-3" /> {gapCount} gap{gapCount > 1 ? "s" : ""}
+            </span>
+          ) : null}
+          {ampCount > 0 ? (
+            <span className="mono inline-flex items-center gap-1 text-good">
+              <TrendingUp className="size-3" /> {ampCount} amp
+              {ampCount > 1 ? "s" : ""}
+            </span>
+          ) : null}
+        </div>
+        <span className="inline-flex items-center gap-1 text-ink group-hover:text-accent">
+          Open brand <ArrowRight className="size-3.5" />
         </span>
       </div>
     </Link>

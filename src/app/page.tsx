@@ -9,6 +9,8 @@ import {
   TrendingUp,
   Mail,
   Sparkles,
+  FileText,
+  DollarSign,
 } from "lucide-react";
 
 export default function Home() {
@@ -30,33 +32,34 @@ export default function Home() {
               <span className="size-1.5 rounded-full bg-accent" />
               Made for creators, by creators
             </div>
-            <h1 className="display text-[13vw] leading-[0.88] md:text-[9.5vw] lg:text-[160px]">
-              Pitch brands with the
+            <h1 className="display text-[14vw] leading-[0.9] sm:text-[11vw] md:text-[7.2vw] lg:text-[6.2vw] xl:text-[96px]">
+              Get paid more.
               <br />
-              <span className="italic">homework</span> already
+              Get <span className="italic">replied to.</span>
               <br />
-              <span className="text-accent">done</span>
-              <span className="text-accent">.</span>
+              Pitch like a <span className="text-accent">partner</span>.
             </h1>
             <p className="mt-8 max-w-2xl text-lg text-ash md:text-xl">
-              Stardust audits every brand you want to pitch — their last 90 days
-              of ads, the hooks they over-index on, the angles they&rsquo;ve
-              never tested. You walk in with a specific pitch for a specific gap.
-              Not &ldquo;hire me.&rdquo; A strategic partnership.
+              Most outreach gets ignored because it reads like &ldquo;hey, love
+              to work with you.&rdquo; Stardust pre-audits every brand you want
+              to pitch — their hooks, their repeats, the angles they haven&rsquo;t
+              tested — so you show up as a <span className="font-semibold text-ink">strategic partner</span>{" "}
+              with a specific idea. That&rsquo;s how you get replied to. That&rsquo;s
+              how you get paid more.
             </p>
             <div className="mt-10 flex flex-wrap gap-3">
               <Link
                 href="/brands"
                 className="group inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-[14px] font-medium text-paper hover:bg-accent hover:text-accent-ink"
               >
-                Find a brand to pitch
+                Browse brands
                 <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </Link>
               <Link
                 href="/pitch/new"
                 className="inline-flex items-center gap-2 rounded-full border border-line-strong bg-paper px-5 py-3 text-[14px] font-medium hover:border-ink"
               >
-                Draft a pitch now
+                Draft a pitch
               </Link>
             </div>
           </div>
@@ -65,7 +68,7 @@ export default function Home() {
             <div className="rounded-3xl border border-line-strong bg-bone p-5">
               <div className="flex items-center justify-between">
                 <div className="mono text-[10px] uppercase tracking-wider text-smoke">
-                  Gap opportunities · live
+                  Brands worth pitching now
                 </div>
                 <span className="chip chip-accent">
                   <Zap className="size-3" /> HOT
@@ -91,11 +94,11 @@ export default function Home() {
                         {brand.name}
                       </div>
                       <div className="mono truncate text-[10px] text-smoke">
-                        {gaps[0]?.title ?? "—"}
+                        Angle: {gaps[0]?.title.toLowerCase() ?? "—"}
                       </div>
                     </div>
                     <span className="mono shrink-0 rounded-full bg-accent-soft px-2 py-0.5 text-[10px] text-accent">
-                      {gaps.length} gaps
+                      {gaps.length} ideas
                     </span>
                   </Link>
                 ))}
@@ -104,7 +107,7 @@ export default function Home() {
                 href="/brands"
                 className="mt-4 flex items-center justify-between rounded-xl border border-line-strong bg-paper p-3 text-[13px] font-medium hover:border-ink"
               >
-                See all {BRANDS.length} brands tracked
+                Browse all {BRANDS.length} brands
                 <ArrowUpRight className="size-4" />
               </Link>
             </div>
@@ -114,39 +117,72 @@ export default function Home() {
 
       <HookTicker />
 
-      {/* Origin story */}
+      {/* How it works — 3 step */}
       <section className="mx-auto w-full max-w-[1440px] px-6 py-20">
-        <div className="grid gap-8 md:grid-cols-12 md:gap-12">
+        <div className="mono text-[10px] uppercase tracking-wider text-smoke">
+          How it works
+        </div>
+        <h2 className="display mt-3 text-5xl leading-[0.92] md:text-7xl">
+          Three moves to a <span className="italic">paid reply.</span>
+        </h2>
+
+        <div className="mt-10 grid gap-px overflow-hidden rounded-3xl bg-line-strong md:grid-cols-3">
+          {STEPS.map((s, i) => (
+            <div key={s.title} className="flex flex-col gap-4 bg-paper p-8">
+              <div className="flex items-center justify-between">
+                <div className="mono text-[11px] uppercase tracking-wider text-accent">
+                  Step {String(i + 1).padStart(2, "0")}
+                </div>
+                <s.icon className="size-5 text-smoke" />
+              </div>
+              <h3 className="display text-3xl leading-none">{s.title}</h3>
+              <p className="text-[14.5px] text-ash">{s.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Why different */}
+      <section className="mx-auto w-full max-w-[1440px] px-6 py-10 pb-20">
+        <div className="grid gap-10 md:grid-cols-12 md:gap-12">
           <div className="md:col-span-5">
             <div className="mono text-[10px] uppercase tracking-wider text-smoke">
               Why we built this
             </div>
-            <h2 className="display mt-3 text-5xl leading-[0.92] md:text-7xl">
-              We got tired of <span className="italic">generic DMs</span>.
+            <h2 className="display mt-3 text-5xl leading-[0.92] md:text-6xl">
+              We got tired of <span className="italic">sending</span> generic DMs.
             </h2>
           </div>
           <div className="md:col-span-7 md:col-start-6">
             <p className="text-lg text-ash md:text-xl">
-              We&rsquo;re creators. Collectively 40M+ views on your feed last week.
-              Every day we get pitched by brands who&rsquo;ve never watched our
-              work, and every day we pitch brands back without any real read
-              on what they&rsquo;re doing. Stardust is the tool we wished
-              existed on both ends of that conversation. So we built it.
+              We&rsquo;re creators. Every day we see peers pitch brands with &ldquo;hey,
+              love your brand, would love to make a video&rdquo; — and then
+              wonder why they don&rsquo;t hear back.
             </p>
             <p className="mt-4 text-lg text-ash md:text-xl">
-              Brands get it too — if they want our attention, they use it. Same
-              engine, opposite side.
+              The move is the opposite. You walk in saying{" "}
+              <span className="font-semibold text-ink">
+                &ldquo;I&rsquo;ve watched your last 4 ads. You over-index on X,
+                you&rsquo;ve never tested Y, and here&rsquo;s the exact concept
+                I&rsquo;d shoot.&rdquo;
+              </span>{" "}
+              That&rsquo;s a partner. That&rsquo;s who brands reply to. That&rsquo;s
+              who gets paid more.
+            </p>
+            <p className="mt-4 text-lg text-ash md:text-xl">
+              Stardust does the research in seconds so you can send the pitch in
+              minutes.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Feature blocks */}
-      <section className="mx-auto w-full max-w-[1440px] px-6 py-10 pb-20">
+      {/* Feature grid */}
+      <section className="mx-auto w-full max-w-[1440px] px-6 pb-20">
         <div className="mono text-[10px] uppercase tracking-wider text-smoke">
-          The loop
+          What&rsquo;s inside
         </div>
-        <h2 className="display mt-3 text-5xl leading-[0.92] md:text-7xl">
+        <h2 className="display mt-3 text-5xl leading-[0.92] md:text-6xl">
           Seven things most outreach tools
           <br />
           <span className="italic">don&rsquo;t do.</span>
@@ -176,21 +212,21 @@ export default function Home() {
           <div className="mono text-[10px] uppercase tracking-wider text-accent">
             Start with one pitch
           </div>
-          <h2 className="display mt-3 text-5xl leading-[0.92] md:text-7xl">
-            Pick a brand. We&rsquo;ll
+          <h2 className="display mt-3 text-5xl leading-[0.92] md:text-6xl">
+            Pick a brand.
             <br />
-            <span className="italic text-accent">draft the rest.</span>
+            <span className="italic text-accent">We&rsquo;ll draft the rest.</span>
           </h2>
           <p className="mt-4 max-w-2xl text-lg text-paper/70">
-            Every brand in our graph is pre-audited for gap opportunities. Pick
-            one, point at the gap, send the pitch. Watch the reply rate change.
+            Every brand in our graph is pre-audited. Pick one, point at the
+            angle, send the pitch. Watch your reply rate change.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/brands"
               className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-[14px] font-medium text-accent-ink hover:opacity-90"
             >
-              Find a brand
+              Browse brands
               <ArrowUpRight className="size-4" />
             </Link>
             <Link
@@ -206,26 +242,49 @@ export default function Home() {
   );
 }
 
+const STEPS = [
+  {
+    icon: Target,
+    title: "1. Pick a brand.",
+    body: "Browse brands pre-audited by niche, budget, and how many pitch-worthy angles they haven't tested yet. Click in to see their full ad library.",
+  },
+  {
+    icon: Zap,
+    title: "2. Draft a smart pitch.",
+    body: "We surface 2–4 ideas per brand — angles they've never tried and proven hooks you could double down on with your spin. Pick one. The draft writes itself.",
+  },
+  {
+    icon: Mail,
+    title: "3. Send, track, get paid.",
+    body: "Pitch-fit scoring blocks sends below 50. Unified inbox handles replies across email, IG, and TikTok. Learning loop sharpens your next one.",
+  },
+];
+
 const FEATURES = [
   {
     icon: Target,
     title: "Brand intelligence on tap",
-    body: "Every brand comes pre-audited — dominant hooks, copy blocks on repeat, untested angles. You walk in with a strategic read, not a fan DM.",
+    body: "Every brand pre-audited — dominant hooks, copy blocks on repeat, ad library one click away. You walk in with a strategic read, not a fan DM.",
   },
   {
     icon: Zap,
-    title: "Gap-driven pitch drafting",
-    body: "The tool finds the angle the brand hasn't tested and drafts your pitch around it. Specific. Grounded. Unmissable.",
+    title: "Gap + amplifier pitch drafting",
+    body: "Pitch angles they haven't tested — or double down on what's already working with your spin. Either way the pitch is grounded in their ads, not generic.",
   },
   {
     icon: Sparkles,
     title: "Pitch-fit scoring",
-    body: "Every draft is scored against the gap and your style. Below 72? Warning. Below 50? Blocked. Quality enforced — no spray-and-pray.",
+    body: "Every draft scored against the angle and your style. Below 72? Warning. Below 50? Blocked. Quality enforced — no spray-and-pray.",
   },
   {
     icon: Inbox,
     title: "Unified multi-channel inbox",
-    body: "Email, Instagram DM, TikTok DM — one thread, one conversation. The same pitch, wherever they actually live.",
+    body: "Email, Instagram DM, TikTok DM — grouped per brand so you see every channel you've used with them. One brand, all your messages, one view.",
+  },
+  {
+    icon: FileText,
+    title: "Concepts once you land the gig",
+    body: "Pitch accepted? Paste the brief into the concept tool and generate scripts grounded in the brand's winning ads plus niche benchmarks. Outwrite the room.",
   },
   {
     icon: Mail,
@@ -235,6 +294,11 @@ const FEATURES = [
   {
     icon: TrendingUp,
     title: "Performance learning loop",
-    body: "Every send teaches the tool what works for you specifically. Your 50th pitch is sharper than your 1st because the tool has data.",
+    body: "Every send teaches the tool what works for you — which angles, which channels, which brand archetypes reply. Your 50th pitch is sharper than your 1st.",
+  },
+  {
+    icon: DollarSign,
+    title: "Rate anchoring, done right",
+    body: "See what creators in your tier have charged comparable brands. Pitch your rate with confidence and stop underselling.",
   },
 ];

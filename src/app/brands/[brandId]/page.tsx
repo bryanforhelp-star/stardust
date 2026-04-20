@@ -5,7 +5,7 @@ import {
   brandById,
   analyzeBrand,
   adsForBrand,
-  gapsForBrand,
+  anglesForBrand,
 } from "@/lib/fixtures/brands";
 import { NICHE_META } from "@/lib/fixtures/niches";
 import { Thumb } from "@/components/thumb";
@@ -16,6 +16,7 @@ import {
   Mail,
   Wand2,
   Zap,
+  TrendingUp,
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
@@ -42,7 +43,7 @@ export default async function BrandIntelPage({
 
   const pattern = analyzeBrand(brand);
   const ads = adsForBrand(brand);
-  const gaps = gapsForBrand(brand);
+  const angles = anglesForBrand(brand);
 
   const maxCount = Math.max(...ALL_HOOKS.map((h) => pattern.hookCounts[h]));
 
@@ -89,64 +90,96 @@ export default async function BrandIntelPage({
               v={`$${(brand.rateRangeMin / 1000).toFixed(1)}–$${(brand.rateRangeMax / 1000).toFixed(1)}K`}
             />
             <Stat k="Avg days live" v={`${pattern.avgDaysLive}d`} />
-            <Stat k="Gaps" v={gaps.length.toString()} accent />
+            <Stat k="Pitch ideas" v={angles.length.toString()} accent />
           </div>
           <Link
             href={`/pitch/new?brand=${brand.id}`}
             className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-[14px] font-medium text-paper hover:bg-accent hover:text-accent-ink"
           >
-            <Wand2 className="size-4" /> Draft pitch from top gap
+            <Wand2 className="size-4" /> Draft pitch from top idea
           </Link>
         </div>
       </div>
 
-      {/* Gap opportunities — THE wedge */}
+      {/* Pitch ideas — gaps + amplifiers */}
       <section className="mt-14">
         <div className="flex items-center gap-2">
           <Zap className="size-4 text-accent" />
           <div className="mono text-[10px] uppercase tracking-wider text-accent">
-            Gap opportunities · what they haven&rsquo;t tested
+            Pitch ideas · grounded in their ads
           </div>
         </div>
         <h2 className="display mt-2 text-4xl md:text-5xl">
-          Pitch these, not <span className="italic">&ldquo;hire me.&rdquo;</span>
+          Ideas that get <span className="italic">replied to.</span>
         </h2>
+        <div className="mt-2 flex flex-wrap items-center gap-3 text-[13px] text-smoke">
+          <span className="chip">
+            <span className="size-1.5 rounded-full bg-accent" /> Gap · angles
+            they haven&rsquo;t tested
+          </span>
+          <span className="chip">
+            <span className="size-1.5 rounded-full bg-good" /> Amplifier · double
+            down on what&rsquo;s already working
+          </span>
+        </div>
 
         <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {gaps.map((g, i) => (
-            <div
-              key={i}
-              className="flex flex-col gap-3 rounded-2xl border border-accent/60 bg-accent-soft/30 p-5"
-            >
-              <div className="flex items-center gap-2">
-                <div className="mono text-[10px] uppercase tracking-wider text-accent">
-                  Gap {String(i + 1).padStart(2, "0")}
-                </div>
-                <span className="mono text-[10px] text-smoke">
-                  untested by {brand.name}
-                </span>
-              </div>
-              <div className="display text-2xl leading-tight">{g.title}</div>
-              <div className="text-[13.5px] text-ash">{g.why}</div>
-              <div className="mt-auto rounded-xl bg-paper p-3 text-[13.5px]">
-                <div className="mono text-[10px] uppercase tracking-wider text-smoke">
-                  Your pitch angle
-                </div>
-                <div className="mt-1 italic">{g.concept}</div>
-              </div>
-              <Link
-                href={`/pitch/new?brand=${brand.id}&gap=${i}`}
-                className="mt-1 inline-flex items-center gap-1.5 text-[13px] font-medium text-accent hover:underline"
+          {angles.map((a, i) => {
+            const isGap = a.kind === "gap";
+            return (
+              <div
+                key={i}
+                className={`flex flex-col gap-3 rounded-2xl border p-5 ${
+                  isGap
+                    ? "border-accent/60 bg-accent-soft/30"
+                    : "border-good/40 bg-good/5"
+                }`}
               >
-                Draft this pitch <ArrowRight className="size-3.5" />
-              </Link>
-            </div>
-          ))}
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`mono inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wider ${
+                      isGap
+                        ? "bg-accent text-accent-ink"
+                        : "bg-good text-paper"
+                    }`}
+                  >
+                    {isGap ? (
+                      <Zap className="size-2.5" />
+                    ) : (
+                      <TrendingUp className="size-2.5" />
+                    )}
+                    {isGap ? "Gap" : "Amplifier"}
+                  </span>
+                  <span className="mono text-[10px] text-smoke">
+                    {isGap
+                      ? `untested by ${brand.name}`
+                      : `double down · already working`}
+                  </span>
+                </div>
+                <div className="display text-2xl leading-tight">{a.title}</div>
+                <div className="text-[13.5px] text-ash">{a.why}</div>
+                <div className="mt-auto rounded-xl bg-paper p-3 text-[13.5px]">
+                  <div className="mono text-[10px] uppercase tracking-wider text-smoke">
+                    Your pitch angle
+                  </div>
+                  <div className="mt-1 italic">{a.concept}</div>
+                </div>
+                <Link
+                  href={`/pitch/new?brand=${brand.id}&angle=${i}`}
+                  className={`mt-1 inline-flex items-center gap-1.5 text-[13px] font-medium hover:underline ${
+                    isGap ? "text-accent" : "text-good"
+                  }`}
+                >
+                  Draft this pitch <ArrowRight className="size-3.5" />
+                </Link>
+              </div>
+            );
+          })}
 
-          {gaps.length === 0 ? (
+          {angles.length === 0 ? (
             <div className="col-span-full rounded-2xl border border-dashed border-line-strong p-6 text-center text-smoke">
-              No obvious gaps — they&rsquo;re covering the full hook map. Pitch with
-              voice/craft differentiation instead of angle gaps.
+              Not enough data on this brand yet — check back once they run more
+              ads.
             </div>
           ) : null}
         </div>

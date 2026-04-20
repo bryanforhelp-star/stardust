@@ -211,6 +211,59 @@ export const THREADS: Thread[] = [
       },
     ],
   },
+  // Multi-channel demo: Luma also reached on IG after initial email
+  {
+    id: "th_007",
+    brandId: "br_luma",
+    contactName: "Priya Chen",
+    contactTitle: "Head of Creator Partnerships",
+    subject: "Follow-up DM — same derma gap",
+    gap: "Forbidden-knowledge hook",
+    channel: "instagram",
+    intent: "rate-curious",
+    unread: false,
+    lastActivityHours: 28,
+    cadenceDay: 4,
+    messages: [
+      {
+        id: "m_007_1",
+        from: "me",
+        channel: "instagram",
+        sentHoursAgo: 52,
+        body: `Hey Priya — DMing as a gentle ping on the email thread from earlier this week. Wanted to note: saw Luma's latest post today and the "derm-on-set" comment under it is exactly the frame I'd lean into for this pitch.`,
+      },
+      {
+        id: "m_007_2",
+        from: "them",
+        channel: "instagram",
+        sentHoursAgo: 28,
+        body: `thanks for the nudge — answering on email in a bit. what's your rate ceiling btw?`,
+      },
+    ],
+  },
+  // Multi-channel demo: Kenji formal email follow-up to IG conversation
+  {
+    id: "th_008",
+    brandId: "br_kenji",
+    contactName: "Marco Yates",
+    contactTitle: "Founder",
+    subject: "Formal pitch — trash-the-grinder concept",
+    gap: "Pattern-interrupt destruction open",
+    channel: "email",
+    intent: "pending",
+    unread: false,
+    lastActivityHours: 12,
+    cadenceDay: 1,
+    messages: [
+      {
+        id: "m_008_1",
+        from: "me",
+        channel: "email",
+        sentHoursAgo: 12,
+        body: `Hi Marco — as discussed on IG, here's a proper pitch with rate, treatment, and three hook variations. Attached my grinder-teardown clip for reference on the tone. Rate $900–1.8K for 30s + 2 cutdowns + raw B-roll.`,
+      },
+    ],
+  },
 ];
 
 export const INTENT_META: Record<
