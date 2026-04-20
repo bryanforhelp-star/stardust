@@ -61,23 +61,31 @@ export default async function BrandIntelPage({
         <div className="lg:col-span-7">
           <div className="flex items-start gap-4">
             <div
-              className="flex size-20 items-center justify-center rounded-2xl"
+              className="flex size-16 items-center justify-center rounded-2xl"
               style={{ background: brand.logoTint }}
             >
-              <span className="display text-2xl text-paper mix-blend-screen">
+              <span className="text-[18px] font-semibold text-paper mix-blend-screen">
                 {brand.initials}
               </span>
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <h1 className="text-[28px] font-semibold tracking-tight text-ink md:text-[32px]">
+                {brand.name}
+              </h1>
+              <div className="mt-1.5 flex flex-wrap items-center gap-2">
                 <span className="chip">
-                  {NICHE_META[brand.niche].emoji} {NICHE_META[brand.niche].label}
+                  {NICHE_META[brand.niche].emoji}{" "}
+                  {NICHE_META[brand.niche].label}
                 </span>
-                <span className="chip">{brand.budgetTier}</span>
+                <span className="chip">{brand.budgetTier} budget</span>
                 <span className="chip">{brand.domain}</span>
               </div>
-              <h1 className="display mt-3 text-5xl md:text-6xl">{brand.name}</h1>
-              <p className="mt-2 text-[15px] text-ash">{brand.voice}</p>
+              <p className="mt-3 max-w-xl text-[14px] text-ash">
+                <span className="mono text-[10px] uppercase tracking-wider text-smoke">
+                  Their voice ·{" "}
+                </span>
+                {brand.voice}
+              </p>
             </div>
           </div>
         </div>
@@ -103,23 +111,28 @@ export default async function BrandIntelPage({
 
       {/* Pitch ideas — gaps + amplifiers */}
       <section className="mt-14">
-        <div className="flex items-center gap-2">
-          <Zap className="size-4 text-accent" />
-          <div className="mono text-[10px] uppercase tracking-wider text-accent">
-            Pitch ideas · grounded in their ads
+        <div className="flex items-end justify-between gap-4">
+          <div className="flex flex-col gap-1.5">
+            <div className="mono text-[10px] uppercase tracking-wider text-smoke">
+              Pitch ideas for this brand
+            </div>
+            <h2 className="text-[22px] font-semibold tracking-tight">
+              Ready-made angles you can pitch today
+            </h2>
+            <p className="max-w-2xl text-[13.5px] text-ash">
+              Each idea is grounded in their actual ads. Pick one → we&rsquo;ll
+              draft the full pitch in their contact&rsquo;s tone + your voice.
+            </p>
           </div>
         </div>
-        <h2 className="display mt-2 text-4xl md:text-5xl">
-          Ideas that get <span className="italic">replied to.</span>
-        </h2>
-        <div className="mt-2 flex flex-wrap items-center gap-3 text-[13px] text-smoke">
-          <span className="chip">
-            <span className="size-1.5 rounded-full bg-accent" /> Gap · angles
-            they haven&rsquo;t tested
+        <div className="mt-3 mono flex items-center gap-4 text-[11px] text-smoke">
+          <span>
+            <span className="text-accent">●</span> Gap = angle they haven&rsquo;t
+            tested
           </span>
-          <span className="chip">
-            <span className="size-1.5 rounded-full bg-good" /> Amplifier · double
-            down on what&rsquo;s already working
+          <span>
+            <span className="text-good">●</span> Amplifier = sharper take on
+            what they&rsquo;re already buying
           </span>
         </div>
 

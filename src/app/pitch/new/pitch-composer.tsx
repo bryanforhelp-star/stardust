@@ -22,7 +22,6 @@ import { cn } from "@/lib/cn";
 import {
   Wand2,
   Send,
-  Sparkles,
   Mail,
   Camera,
   Hash,
@@ -315,17 +314,46 @@ function DraftArea({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <span className="chip">
-          <Sparkles className="size-3" /> AI pitch composer
-        </span>
-        <span className="mono text-[10px] text-smoke">
-          Grounded in a specific idea · fit-scored before send
-        </span>
+      <div className="flex flex-col gap-1.5">
+        <h1 className="text-[26px] font-semibold tracking-tight text-ink md:text-[30px]">
+          New pitch
+        </h1>
+        <p className="text-[14px] text-ash">
+          Pick a brand and an angle on the left. The draft auto-writes on the
+          right. Edit what you want, check the fit score, send (or schedule).
+        </p>
       </div>
-      <h1 className="display text-4xl md:text-5xl leading-[0.95]">
-        A pitch that did the <span className="italic">homework.</span>
-      </h1>
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
+        {[
+          { n: 1, label: "Brand picked", done: true },
+          { n: 2, label: "Angle picked", done: true },
+          { n: 3, label: "Review draft", active: true },
+          { n: 4, label: "Send" },
+        ].map((s, i, arr) => (
+          <li
+            key={s.n}
+            className={cn(
+              "flex items-center gap-1.5",
+              s.active ? "text-ink" : s.done ? "text-good" : "text-smoke",
+            )}
+          >
+            <span
+              className={cn(
+                "mono inline-flex size-5 items-center justify-center rounded-full border text-[10px]",
+                s.active
+                  ? "border-ink bg-ink text-paper"
+                  : s.done
+                  ? "border-good bg-good text-paper"
+                  : "border-line-strong",
+              )}
+            >
+              {s.done ? "✓" : s.n}
+            </span>
+            <span className={cn(s.active && "font-medium")}>{s.label}</span>
+            {i < arr.length - 1 ? <span className="mx-1 text-smoke">→</span> : null}
+          </li>
+        ))}
+      </ol>
 
       <div className="flex flex-wrap items-center gap-2 pt-1">
         <span className="mono text-[10px] uppercase tracking-wider text-smoke">

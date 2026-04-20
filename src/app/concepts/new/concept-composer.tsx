@@ -9,7 +9,12 @@ import { ADS } from "@/lib/fixtures/ads";
 import { Thumb } from "@/components/thumb";
 import { StrengthBar } from "@/components/strength-bar";
 import { NICHE_META } from "@/lib/fixtures/niches";
-import { conceptsFromBrief, type Concept } from "@/lib/mock-concepts";
+import {
+  conceptsFromBrief,
+  classifyBrief,
+  type Concept,
+  type BriefQuality,
+} from "@/lib/mock-concepts";
 import { cn } from "@/lib/cn";
 import {
   Sparkles,
@@ -21,14 +26,19 @@ import {
   FileText,
   Download,
   ArrowRight,
+  HelpCircle,
+  Info,
 } from "lucide-react";
 
-const DEFAULT_BRIEF = `Campaign: 30s TikTok + 2x 15s cutdowns.
+const DEFAULT_BRIEF = `30s vertical for TikTok + 2 × 15s cutdowns.
 Product: flagship SKU.
-Deliverables: 1 vertical master (9:16), 2 cutdowns, raw B-roll, 1 static.
-Constraints: no competitor mentions, must include the word "method", brand voice is confident and specific.
+Must-haves: show the product in-hand, mention the word "method", close with code in bio.
+Brand voice: confident, specific, not overly polished.
 Timeline: 10 business days.
-Usage: 90 days paid, all placements, 1 market.`;
+Usage: 90 days paid, all placements, US.`;
+
+const VAGUE_BRIEF = `hey we loved your pitch! send us a concept?`;
+const OPEN_BRIEF = `open to ideas — surprise us. 30s, TikTok-first.`;
 
 export function ConceptComposer() {
   const params = useSearchParams();
@@ -45,6 +55,7 @@ export function ConceptComposer() {
     () => ADS.filter((a) => a.niche === brand.niche).slice(0, 6),
     [brand],
   );
+  const briefQuality = classifyBrief(brief);
 
   const concepts = useMemo(
     () =>
@@ -62,41 +73,77 @@ export function ConceptComposer() {
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-6 py-10">
-      <div className="flex items-center gap-3">
-        <span className="chip">
-          <FileText className="size-3" /> Concepts
-        </span>
-        <span className="mono text-[10px] text-smoke">
-          Post-pitch · brief-to-script grounded in their winning ads
-        </span>
-      </div>
-      <h1 className="display mt-3 text-5xl md:text-6xl leading-[0.95]">
-        Landed the deal?
-        <br />
-        <span className="italic">Outwrite the room.</span>
-      </h1>
-      <p className="mt-4 max-w-3xl text-lg text-ash">
-        Paste the brief, pick the brand. Stardust generates 3 concept variations
-        grounded in what&rsquo;s already working for them plus what the niche is
-        converting on — one of the concepts doubles down on a proven pattern,
-        one hits an untested angle, one upgrades their preferred archetype.
-      </p>
+      {/* Workspace-style header */}
+      <div className="flex flex-col gap-3 pb-6">
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-[26px] font-semibold tracking-tight text-ink md:text-[30px]">
+            Concepts
+          </h1>
+          <p className="max-w-3xl text-[14.5px] leading-relaxed text-ash">
+            You pitched. They said yes. Now they want a concept. Paste the brief
+            (even if it&rsquo;s three sentences), and we&rsquo;ll write three
+            full scripts grounded in the brand&rsquo;s actual ads plus
+            what&rsquo;s winning in the niche. You pick one, send it back, land
+            the deal.
+          </p>
+        </div>
 
-      <div className="mt-10 grid gap-6 lg:grid-cols-12">
-        {/* Left: brief input */}
+        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
+          {[
+            { n: 1, label: "Pick the brand", active: true },
+            { n: 2, label: "Paste the brief", active: true },
+            { n: 3, label: "Review 3 concepts" },
+            { n: 4, label: "Send the treatment" },
+          ].map((s, i, arr) => (
+            <li
+              key={s.n}
+              className={cn(
+                "flex items-center gap-1.5",
+                s.active ? "text-ink" : "text-smoke",
+              )}
+            >
+              <span
+                className={cn(
+                  "mono inline-flex size-5 items-center justify-center rounded-full border text-[10px]",
+                  s.active
+                    ? "border-ink bg-ink text-paper"
+                    : "border-line-strong",
+                )}
+              >
+                {s.n}
+              </span>
+              <span className={cn(s.active && "font-medium")}>{s.label}</span>
+              {i < arr.length - 1 ? (
+                <span className="mx-1 text-smoke">→</span>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* LEFT — inputs */}
         <div className="lg:col-span-5">
           <div className="sticky top-20 flex flex-col gap-5">
-            <div className="rounded-3xl border border-line-strong bg-bone p-5">
-              <div className="mono text-[10px] uppercase tracking-wider text-smoke">
-                1. Campaign context
+            {/* Step 1 — brand */}
+            <div className="rounded-2xl border border-line-strong bg-paper p-4">
+              <div className="flex items-center gap-2">
+                <StepNumber n={1} />
+                <div className="mono text-[10.5px] uppercase tracking-wider text-smoke">
+                  Pick the brand
+                </div>
               </div>
+              <p className="mt-1.5 text-[12.5px] text-ash">
+                We use their ad library + their voice to write in the tone
+                they&rsquo;ll recognize.
+              </p>
               <select
                 value={brandId}
                 onChange={(e) => {
                   setBrandId(e.target.value);
                   setGenerated(false);
                 }}
-                className="mt-2 w-full rounded-xl border border-line-strong bg-paper px-3.5 py-2.5 text-[14px] outline-none focus:border-ink"
+                className="mt-3 w-full rounded-xl border border-line-strong bg-paper px-3.5 py-2.5 text-[14px] outline-none focus:border-ink"
               >
                 {BRANDS.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -104,8 +151,7 @@ export function ConceptComposer() {
                   </option>
                 ))}
               </select>
-
-              <div className="mt-4 flex items-center gap-2">
+              <div className="mt-3 flex items-center gap-2">
                 <div
                   className="flex size-10 items-center justify-center rounded-lg"
                   style={{ background: brand.logoTint }}
@@ -114,42 +160,95 @@ export function ConceptComposer() {
                     {brand.initials}
                   </span>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="text-[13px] font-semibold">{brand.name}</div>
-                  <div className="mono text-[10px] text-smoke">
-                    {brand.voice}
-                  </div>
+                <div className="min-w-0 flex-1 text-[12px]">
+                  <span className="mono text-[10px] uppercase tracking-wider text-smoke">
+                    Their voice ·{" "}
+                  </span>
+                  {brand.voice}
                 </div>
               </div>
             </div>
 
-            <div className="rounded-3xl border border-line-strong bg-bone p-5">
+            {/* Step 2 — brief */}
+            <div className="rounded-2xl border border-line-strong bg-paper p-4">
               <div className="flex items-center justify-between">
-                <div className="mono text-[10px] uppercase tracking-wider text-smoke">
-                  2. Brief
+                <div className="flex items-center gap-2">
+                  <StepNumber n={2} />
+                  <div className="mono text-[10.5px] uppercase tracking-wider text-smoke">
+                    Paste the brief
+                  </div>
                 </div>
-                <button
-                  onClick={() => setBrief(DEFAULT_BRIEF)}
-                  className="mono text-[10px] text-smoke hover:text-ink"
-                >
-                  reset
-                </button>
+                <div className="flex gap-1">
+                  <button
+                    onClick={() => {
+                      setBrief(DEFAULT_BRIEF);
+                      setGenerated(false);
+                    }}
+                    className="mono text-[10px] text-smoke hover:text-ink"
+                  >
+                    full
+                  </button>
+                  <span className="mono text-[10px] text-line-strong">·</span>
+                  <button
+                    onClick={() => {
+                      setBrief(VAGUE_BRIEF);
+                      setGenerated(false);
+                    }}
+                    className="mono text-[10px] text-smoke hover:text-ink"
+                  >
+                    vague
+                  </button>
+                  <span className="mono text-[10px] text-line-strong">·</span>
+                  <button
+                    onClick={() => {
+                      setBrief(OPEN_BRIEF);
+                      setGenerated(false);
+                    }}
+                    className="mono text-[10px] text-smoke hover:text-ink"
+                  >
+                    &quot;give us ideas&quot;
+                  </button>
+                </div>
               </div>
+              <p className="mt-1.5 text-[12.5px] text-ash">
+                Paste whatever the brand sent — full brief, two-line DM, or
+                nothing at all. We handle all three.
+              </p>
+
               <textarea
                 value={brief}
                 onChange={(e) => {
                   setBrief(e.target.value);
                   setGenerated(false);
                 }}
-                className="scroll-thin mt-2 min-h-[220px] w-full resize-y rounded-xl border border-line-strong bg-paper p-3 text-[13.5px] leading-relaxed outline-none focus:border-ink"
+                placeholder="Paste what the brand sent here..."
+                className="scroll-thin mt-3 min-h-[180px] w-full resize-y rounded-xl border border-line-strong bg-bone p-3 text-[13px] leading-relaxed outline-none focus:border-ink"
               />
+
+              <BriefQualityBanner quality={briefQuality} />
             </div>
 
-            <div className="rounded-3xl border border-line-strong bg-paper p-5">
-              <div className="mono text-[10px] uppercase tracking-wider text-smoke">
-                3. Intelligence feeding this
+            {/* Step 3 — generate */}
+            <div className="flex flex-col gap-3">
+              <button
+                onClick={() => setGenerated(true)}
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-[14px] font-medium text-paper hover:bg-accent hover:text-accent-ink"
+              >
+                <Wand2 className="size-4" />
+                {generated ? "Regenerate 3 concepts" : "Generate 3 concepts"}
+              </button>
+              <div className="mono text-center text-[10px] text-smoke">
+                Each concept comes with a full script, shot list, and fit score.
+                Pick one, copy, send.
               </div>
-              <div className="mt-3 flex items-center gap-2 text-[12px]">
+            </div>
+
+            {/* Intelligence feeding this */}
+            <div className="rounded-2xl border border-line-strong bg-bone p-4">
+              <div className="mono text-[10.5px] uppercase tracking-wider text-smoke">
+                What we&rsquo;re using to write the concepts
+              </div>
+              <div className="mt-2 flex items-center gap-2 text-[12px]">
                 <span className="chip">
                   <Zap className="size-3 text-accent" />
                   {brandAds.length} {brand.name} ads
@@ -170,43 +269,39 @@ export function ConceptComposer() {
                 ))}
               </div>
             </div>
-
-            <button
-              onClick={() => setGenerated(true)}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-[14px] font-medium text-paper hover:bg-accent hover:text-accent-ink"
-            >
-              <Wand2 className="size-4" />
-              {generated ? "Regenerate concepts" : "Generate 3 concepts"}
-            </button>
-
-            {generated ? (
-              <div className="mono text-center text-[10px] text-smoke">
-                Use the fit score on each concept to pick the one that best
-                matches the brief.
-              </div>
-            ) : null}
           </div>
         </div>
 
-        {/* Right: concepts */}
+        {/* RIGHT — concepts */}
         <div className="lg:col-span-7">
           {!generated ? (
-            <div className="flex flex-col items-center justify-center gap-4 rounded-3xl border border-dashed border-line-strong bg-bone p-12 text-center">
+            <div className="flex flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-line-strong bg-bone p-12 text-center">
               <Sparkles className="size-8 text-smoke" />
-              <div className="display text-3xl">
-                Click <span className="italic">generate</span>.
+              <div className="text-[18px] font-semibold">
+                Click &ldquo;Generate 3 concepts&rdquo; on the left.
               </div>
-              <p className="max-w-md text-[14px] text-smoke">
-                Three concept variations grounded in {brand.name}&rsquo;s actual
-                ads plus what&rsquo;s winning in{" "}
-                {NICHE_META[brand.niche].label.toLowerCase()} right now. One
-                amplifier, one gap, one archetype upgrade.
+              <p className="max-w-md text-[13.5px] text-smoke">
+                We&rsquo;ll give you one concept that doubles down on what
+                they&rsquo;re already running, one that hits an angle
+                they&rsquo;ve never tested, and one that upgrades their
+                testimonial format. Full scripts, not outlines.
               </p>
             </div>
           ) : (
             <div className="flex flex-col gap-5">
+              <div className="flex items-center justify-between rounded-2xl border border-line-strong bg-paper p-3">
+                <div className="flex items-center gap-2">
+                  <StepNumber n={3} />
+                  <div className="text-[13px] font-medium">
+                    3 concepts, ranked by fit
+                  </div>
+                </div>
+                <span className="mono text-[10px] text-smoke">
+                  click any to expand full script
+                </span>
+              </div>
               {concepts.map((c, i) => (
-                <ConceptCard key={i} concept={c} />
+                <ConceptCard key={i} concept={c} index={i + 1} />
               ))}
             </div>
           )}
@@ -216,13 +311,85 @@ export function ConceptComposer() {
   );
 }
 
-function ConceptCard({ concept }: { concept: Concept }) {
+function StepNumber({ n }: { n: number }) {
+  return (
+    <span className="mono inline-flex size-5 items-center justify-center rounded-full bg-ink text-[10px] text-paper">
+      {n}
+    </span>
+  );
+}
+
+function BriefQualityBanner({ quality }: { quality: BriefQuality }) {
+  if (quality === "full") {
+    return (
+      <div className="mt-3 flex items-start gap-2 rounded-lg border border-good/40 bg-good/5 p-2.5 text-[12px] text-good">
+        <Check className="mt-0.5 size-3.5 shrink-0" />
+        <div>
+          <span className="font-medium">Complete brief detected.</span>{" "}
+          <span className="text-ash">
+            We&rsquo;ll honor the deliverables, constraints, and usage terms you
+            pasted.
+          </span>
+        </div>
+      </div>
+    );
+  }
+  if (quality === "partial") {
+    return (
+      <div className="mt-3 flex items-start gap-2 rounded-lg border border-warn/40 bg-warn/5 p-2.5 text-[12px]">
+        <Info className="mt-0.5 size-3.5 shrink-0 text-warn" />
+        <div>
+          <span className="font-medium text-warn">
+            Brief is partial.
+          </span>{" "}
+          <span className="text-ash">
+            We&rsquo;ll assume industry-standard deliverables (30s master + 2
+            cutdowns, 90-day usage, 1 market) and note what we filled in. Edit
+            above to tighten.
+          </span>
+        </div>
+      </div>
+    );
+  }
+  if (quality === "open-ended") {
+    return (
+      <div className="mt-3 flex items-start gap-2 rounded-lg border border-accent/40 bg-accent-soft/50 p-2.5 text-[12px]">
+        <HelpCircle className="mt-0.5 size-3.5 shrink-0 text-accent" />
+        <div>
+          <span className="font-medium text-accent">
+            They asked for your ideas.
+          </span>{" "}
+          <span className="text-ash">
+            Perfect — this is where you pitch *your* take. We&rsquo;ll
+            generate 3 different creative directions tuned to their brand
+            voice. Pick the one that fits, then propose it back.
+          </span>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="mt-3 flex items-start gap-2 rounded-lg border border-hot/30 bg-hot/5 p-2.5 text-[12px]">
+      <HelpCircle className="mt-0.5 size-3.5 shrink-0 text-hot" />
+      <div>
+        <span className="font-medium text-hot">Very little to work with.</span>{" "}
+        <span className="text-ash">
+          That&rsquo;s fine — we&rsquo;ll generate based on the brand&rsquo;s
+          ads alone, then flag what you should ask the brand to clarify
+          (timeline, deliverables, usage) before signing.
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function ConceptCard({ concept, index }: { concept: Concept; index: number }) {
   const [copied, setCopied] = useState(false);
-  const [expanded, setExpanded] = useState(true);
+  const [expanded, setExpanded] = useState(index === 1);
 
   const isGap = concept.kind === "gap";
   const fullText = [
-    concept.title,
+    `CONCEPT ${index}: ${concept.title.toUpperCase()}`,
     "",
     "HOOK",
     concept.hook,
@@ -231,15 +398,21 @@ function ConceptCard({ concept }: { concept: Concept }) {
     "MECHANISM",
     concept.mechanism,
     "",
+    "FULL SCRIPT",
+    ...concept.fullScript.flatMap((s) => [
+      `[${s.timecode}]`,
+      s.line,
+      s.direction ? `  (${s.direction})` : "",
+    ]),
+    "",
     "SHOT LIST",
     ...concept.shotList.map((s) => `${s.n}. ${s.shot}`),
     "",
-    "SCRIPT SKELETON",
-    concept.scriptSnippet,
-    "",
     "WHY THIS CONCEPT",
     concept.why,
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 
   const avgFit = Math.round(
     (concept.fit.brandVoice + concept.fit.brief + concept.fit.creatorStyle) / 3,
@@ -248,15 +421,15 @@ function ConceptCard({ concept }: { concept: Concept }) {
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-3xl border bg-paper",
+        "overflow-hidden rounded-2xl border bg-paper",
         isGap ? "border-accent/40" : "border-good/40",
       )}
     >
-      {/* Header */}
+      {/* Header — always visible */}
       <div
         className={cn(
-          "flex items-center gap-3 border-b p-5",
-          isGap ? "border-accent/30 bg-accent-soft/30" : "border-good/30 bg-good/5",
+          "flex items-center gap-3 p-4",
+          isGap ? "bg-accent-soft/30" : "bg-good/5",
         )}
       >
         <span
@@ -272,12 +445,21 @@ function ConceptCard({ concept }: { concept: Concept }) {
           )}
           {isGap ? "Gap" : "Amplifier"}
         </span>
-        <div className="display text-2xl leading-tight flex-1">
-          {concept.title}
+        <div className="min-w-0 flex-1">
+          <div className="text-[16px] font-semibold leading-tight">
+            Concept {index} · {concept.title}
+          </div>
+          <div className="mono mt-0.5 text-[10.5px] text-smoke">
+            {isGap
+              ? "An angle they haven't tested"
+              : "Sharper take on what they're already buying"}
+          </div>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex size-12 flex-col items-center justify-center rounded-xl bg-paper">
-            <div className="display text-xl leading-none">{avgFit}</div>
+          <div className="flex size-11 flex-col items-center justify-center rounded-xl bg-paper">
+            <div className="text-[18px] font-semibold leading-none">
+              {avgFit}
+            </div>
             <div className="mono mt-0.5 text-[8px] uppercase tracking-wider text-smoke">
               fit
             </div>
@@ -292,7 +474,7 @@ function ConceptCard({ concept }: { concept: Concept }) {
               "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px]",
               copied
                 ? "border-good text-good"
-                : "border-line-strong hover:border-ink",
+                : "border-line-strong bg-paper hover:border-ink",
             )}
           >
             {copied ? (
@@ -306,23 +488,31 @@ function ConceptCard({ concept }: { concept: Concept }) {
       </div>
 
       {/* Fit bars */}
-      <div className="grid grid-cols-3 gap-px border-b border-line bg-line-strong">
+      <div className="grid grid-cols-3 gap-px border-y border-line bg-line-strong">
         <FitBar label="Brand voice" value={concept.fit.brandVoice} />
         <FitBar label="Brief match" value={concept.fit.brief} />
         <FitBar label="Your style" value={concept.fit.creatorStyle} />
       </div>
 
+      {/* Hook teaser — always visible */}
+      <div className="flex items-start gap-3 px-4 py-3">
+        <div className="mono shrink-0 text-[10px] uppercase tracking-wider text-smoke">
+          Opens with
+        </div>
+        <div className="flex-1 text-[14.5px] italic">{concept.hook}</div>
+      </div>
+
       {expanded ? (
-        <div className="flex flex-col gap-6 p-6">
-          {/* Hook */}
+        <div className="flex flex-col gap-6 border-t border-line p-5">
+          {/* Alt hooks */}
           <section>
-            <Kicker>Hook</Kicker>
-            <div className="display mt-2 text-2xl leading-tight">
-              {concept.hook}
-            </div>
-            <ul className="mt-2 flex flex-col gap-1 text-[13px] text-smoke">
+            <Kicker>Alternate hooks</Kicker>
+            <ul className="mt-2 flex flex-col gap-1 text-[13px] text-ash">
               {concept.hookAlts.map((h, i) => (
-                <li key={i}>— {h}</li>
+                <li key={i} className="flex items-start gap-2">
+                  <span className="mono mt-0.5 size-1 rounded-full bg-accent" />
+                  <span>{h}</span>
+                </li>
               ))}
             </ul>
           </section>
@@ -335,6 +525,30 @@ function ConceptCard({ concept }: { concept: Concept }) {
             </div>
           </section>
 
+          {/* FULL script */}
+          <section>
+            <Kicker>Full script (read this on camera)</Kicker>
+            <div className="mt-2 flex flex-col gap-3 rounded-xl border border-line-strong bg-bone p-4">
+              {concept.fullScript.map((s, i) => (
+                <div key={i} className="flex gap-3">
+                  <div className="mono w-20 shrink-0 text-[10.5px] text-smoke">
+                    {s.timecode}
+                  </div>
+                  <div className="flex-1">
+                    <div className="text-[14px] leading-relaxed">
+                      &ldquo;{s.line}&rdquo;
+                    </div>
+                    {s.direction ? (
+                      <div className="mono mt-1 text-[10.5px] italic text-smoke">
+                        {s.direction}
+                      </div>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+
           {/* Shot list */}
           <section>
             <Kicker>Shot list</Kicker>
@@ -342,7 +556,7 @@ function ConceptCard({ concept }: { concept: Concept }) {
               {concept.shotList.map((s) => (
                 <li
                   key={s.n}
-                  className="flex items-center gap-3 px-3 py-2.5 text-[14px]"
+                  className="flex items-center gap-3 px-3 py-2.5 text-[13.5px]"
                 >
                   <span className="mono w-5 text-smoke">{s.n}</span>
                   <span>{s.shot}</span>
@@ -351,23 +565,15 @@ function ConceptCard({ concept }: { concept: Concept }) {
             </ol>
           </section>
 
-          {/* Script */}
-          <section>
-            <Kicker>Script skeleton</Kicker>
-            <pre className="mt-2 whitespace-pre-wrap rounded-xl bg-bone p-4 font-sans text-[13.5px] leading-relaxed">
-              {concept.scriptSnippet}
-            </pre>
-          </section>
-
           {/* Why */}
           <section>
-            <Kicker>Why this concept</Kicker>
-            <p className="mt-2 text-[14px] text-ash">{concept.why}</p>
+            <Kicker>Why this concept will land</Kicker>
+            <p className="mt-2 text-[13.5px] text-ash">{concept.why}</p>
           </section>
 
           <div className="flex gap-2">
             <button className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-[13px] font-medium text-paper hover:bg-accent hover:text-accent-ink">
-              <Download className="size-3.5" /> Export treatment
+              <Download className="size-3.5" /> Export as treatment PDF
             </button>
             <Link
               href="/inbox"
@@ -381,9 +587,17 @@ function ConceptCard({ concept }: { concept: Concept }) {
 
       <button
         onClick={() => setExpanded((e) => !e)}
-        className="mono w-full border-t border-line bg-bone py-2 text-[10.5px] uppercase tracking-wider text-smoke hover:text-ink"
+        className="mono flex w-full items-center justify-center gap-1.5 border-t border-line bg-bone py-2.5 text-[10.5px] uppercase tracking-wider text-smoke hover:text-ink"
       >
-        {expanded ? "Collapse" : "Expand"}
+        {expanded ? (
+          <>
+            <FileText className="size-3" /> collapse
+          </>
+        ) : (
+          <>
+            <FileText className="size-3" /> show full script
+          </>
+        )}
       </button>
     </div>
   );
@@ -396,7 +610,7 @@ function FitBar({ label, value }: { label: string; value: number }) {
         {label}
       </div>
       <div className="flex items-center gap-2">
-        <div className="display text-xl leading-none">{value}</div>
+        <div className="text-[16px] font-semibold leading-none">{value}</div>
         <StrengthBar value={value} className="flex-1" />
       </div>
     </div>

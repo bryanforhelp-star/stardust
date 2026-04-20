@@ -64,21 +64,28 @@ export default function BrandsPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-6 py-10">
-      <div className="flex flex-col gap-5 pb-6">
-        <div className="flex items-center gap-3">
-          <span className="chip">Brands</span>
-          <span className="mono text-[10px] text-smoke">
-            {BRANDS.length} brands · pre-audited · ranked by pitch ideas
+      <div className="flex flex-col gap-4 pb-6">
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-[26px] font-semibold tracking-tight text-ink md:text-[30px]">
+            Brands
+          </h1>
+          <p className="max-w-3xl text-[14.5px] leading-relaxed text-ash">
+            {BRANDS.length} brands pre-audited for you. Each one shows their
+            recent ads, the hooks they repeat, and 2–4 pitch ideas we think you
+            can win with. Click a card to open the full research, or jump
+            straight into a pitch.
+          </p>
+        </div>
+        <div className="mono flex items-center gap-4 text-[11px] text-smoke">
+          <span>
+            <span className="text-accent">●</span> Gap = angle they haven&rsquo;t
+            tested
+          </span>
+          <span>
+            <span className="text-good">●</span> Amplifier = double down on
+            what&rsquo;s working
           </span>
         </div>
-        <h1 className="display text-5xl md:text-7xl">
-          Who are you pitching <span className="italic">today?</span>
-        </h1>
-        <p className="max-w-2xl text-lg text-ash">
-          Every brand comes with their ad library, the hooks they over-index on,
-          and 2–4 pitch ideas we think you could win with. Click a card to see
-          everything.
-        </p>
       </div>
 
       <div className="sticky top-14 z-30 -mx-6 border-y border-line bg-paper/90 px-6 py-4 backdrop-blur">

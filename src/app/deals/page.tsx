@@ -56,19 +56,19 @@ export default function DealsPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-6 py-10">
-      <div className="flex items-center gap-3">
-        <span className="chip">
-          <DollarSign className="size-3" /> Deals
-        </span>
-        <span className="mono text-[10px] text-smoke">
-          Contracts · invoices · AI deal checker — the business side
-        </span>
+      <div className="flex flex-col gap-3 pb-6">
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-[26px] font-semibold tracking-tight text-ink md:text-[30px]">
+            Deals
+          </h1>
+          <p className="max-w-3xl text-[14.5px] leading-relaxed text-ash">
+            The business side — once a brand says yes, this is where you
+            protect yourself and get paid. Three tabs: templates &amp; active
+            contracts, invoicing, and an AI scanner that reads any brand
+            contract and flags the traps before you sign.
+          </p>
+        </div>
       </div>
-      <h1 className="display mt-2 text-5xl md:text-6xl leading-[0.95]">
-        The boring stuff,
-        <br />
-        <span className="italic">done right.</span>
-      </h1>
 
       {/* stats strip */}
       <div className="mt-8 grid gap-px overflow-hidden rounded-3xl bg-line-strong sm:grid-cols-4">
@@ -129,12 +129,29 @@ function ContractsTab() {
   return (
     <div className="grid gap-8 lg:grid-cols-12">
       <div className="lg:col-span-8">
-        <div className="flex items-center justify-between">
+        <div className="rounded-2xl border border-line-strong bg-bone p-4">
+          <div className="mono text-[10px] uppercase tracking-wider text-smoke">
+            What this gives you
+          </div>
+          <h2 className="mt-1 text-[17px] font-semibold">
+            Creator-protective contract templates &amp; a tracker for every deal.
+          </h2>
+          <p className="mt-1.5 text-[13.5px] text-ash">
+            Pick a template on the right to draft a new contract — each one has
+            usage terms, revision caps, and ownership clauses tuned in your
+            favor. Or track the deals you&rsquo;ve already sent below and see
+            any risk flags our scanner caught.
+          </p>
+        </div>
+
+        <div className="mt-6 flex items-end justify-between">
           <div>
             <div className="mono text-[10px] uppercase tracking-wider text-smoke">
-              Active contracts
+              Active contracts · {CONTRACTS.length}
             </div>
-            <h2 className="display text-3xl">Every deal you&rsquo;re working.</h2>
+            <h3 className="mt-0.5 text-[18px] font-semibold">
+              Every deal in motion
+            </h3>
           </div>
           <button className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-2 text-[13px] font-medium text-paper hover:bg-accent hover:text-accent-ink">
             <Plus className="size-4" /> New contract
@@ -323,12 +340,27 @@ function RiskFlagCard({ flag }: { flag: RiskFlag }) {
 function InvoicesTab() {
   return (
     <div>
-      <div className="flex items-center justify-between">
+      <div className="rounded-2xl border border-line-strong bg-bone p-4">
+        <div className="mono text-[10px] uppercase tracking-wider text-smoke">
+          What this gives you
+        </div>
+        <h2 className="mt-1 text-[17px] font-semibold">
+          Send invoices, track payments, get notified when something&rsquo;s late.
+        </h2>
+        <p className="mt-1.5 text-[13.5px] text-ash">
+          Connect Stripe once — creators who do get paid 40% faster. Every
+          invoice auto-includes the contract, deliverable list, and usage
+          terms. Overdue invoices flag themselves red so you never let a brand
+          ghost you.
+        </p>
+      </div>
+
+      <div className="mt-6 flex items-end justify-between">
         <div>
           <div className="mono text-[10px] uppercase tracking-wider text-smoke">
-            Invoicing
+            Your invoices · {INVOICES.length}
           </div>
-          <h2 className="display text-3xl">Get paid, get paid on time.</h2>
+          <h3 className="mt-0.5 text-[18px] font-semibold">Payments tracker</h3>
         </div>
         <div className="flex gap-2">
           <button className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-3.5 py-2 text-[13px] hover:border-ink">
@@ -471,19 +503,30 @@ function DealCheckerTab() {
   return (
     <div className="grid gap-8 lg:grid-cols-12">
       <div className="lg:col-span-7">
-        <div className="flex items-center gap-2">
+        <div className="rounded-2xl border border-line-strong bg-bone p-4">
+          <div className="mono text-[10px] uppercase tracking-wider text-smoke">
+            What this gives you
+          </div>
+          <h2 className="mt-1 text-[17px] font-semibold">
+            Paste any brand contract. We read it and flag what&rsquo;s sketchy.
+          </h2>
+          <p className="mt-1.5 text-[13.5px] text-ash">
+            Brand contracts bury the bad stuff in section 8. Our scanner
+            catches the four most common traps — usage-term inflation (12-month
+            global instead of 90-day), exclusivity clauses, uncapped
+            whitelisting, and unlimited revisions — and gives you counter-
+            language you can paste straight back.
+          </p>
+        </div>
+        <div className="mt-6 flex items-center gap-2">
           <ShieldAlert className="size-4 text-accent" />
           <div className="mono text-[10px] uppercase tracking-wider text-accent">
-            AI deal checker
+            Drop your contract
           </div>
         </div>
-        <h2 className="display mt-2 text-4xl">Paste the contract. We&rsquo;ll read it.</h2>
-        <p className="mt-2 text-[14px] text-ash">
-          Contracts from brands bury the fun parts in section 8. Paste it here
-          and we&rsquo;ll flag exclusivity traps, usage-term inflation,
-          whitelist landmines, and revision scope creep — with suggested
-          counter-language ready to copy.
-        </p>
+        <h3 className="mt-1 text-[18px] font-semibold">
+          Upload PDF or paste text → scan
+        </h3>
 
         <div className="mt-5 rounded-2xl border border-line-strong bg-bone p-4">
           <div className="flex items-center gap-2">

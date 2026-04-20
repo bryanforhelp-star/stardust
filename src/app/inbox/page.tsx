@@ -13,7 +13,6 @@ import {
   Mail,
   Camera,
   Hash,
-  Inbox as InboxIcon,
   Clock,
   Zap,
   Send,
@@ -112,17 +111,34 @@ export default function InboxPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-6 py-8">
-      <div className="flex items-center gap-3">
-        <span className="chip">
-          <InboxIcon className="size-3" /> Inbox
-        </span>
-        <span className="mono text-[10px] text-smoke">
-          Grouped by brand · every channel you&rsquo;ve used in one place
-        </span>
+      <div className="flex flex-col gap-3 pb-6">
+        <div className="flex flex-col gap-1.5">
+          <h1 className="text-[26px] font-semibold tracking-tight text-ink md:text-[30px]">
+            Inbox
+          </h1>
+          <p className="max-w-3xl text-[14.5px] leading-relaxed text-ash">
+            Every conversation you&rsquo;re having with every brand, grouped.
+            Pick a brand on the left — you&rsquo;ll see every channel
+            you&rsquo;ve used with them (email, Instagram DM, TikTok DM) stacked
+            on the right. Replies auto-classify so you can prioritize the warm
+            ones first.
+          </p>
+        </div>
+        <div className="mono flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-smoke">
+          <span>
+            <span className="text-good">●</span> Interested — they replied
+            positively, move to treatment
+          </span>
+          <span>
+            <span className="text-accent">●</span> Rate-curious — they want
+            numbers, send the rate card
+          </span>
+          <span>
+            <span className="text-warn">●</span> Needs follow-up — day-4
+            value-add already queued
+          </span>
+        </div>
       </div>
-      <h1 className="display mt-2 text-4xl md:text-5xl leading-[0.95]">
-        One brand, <span className="italic">every channel.</span>
-      </h1>
 
       <div className="mt-8 grid gap-0 overflow-hidden rounded-3xl border border-line-strong bg-paper md:grid-cols-[320px_1fr]">
         {/* LEFT — brand groups */}

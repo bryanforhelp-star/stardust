@@ -4,6 +4,25 @@ import type { Creator } from "@/lib/types";
 
 export type Channel = "email" | "instagram" | "tiktok";
 
+// Translate framework terminology into plain-creator phrasing.
+function plainHook(h: string): string {
+  if (h.includes("information-gap")) return "insider-reveal";
+  if (h.includes("pattern-interrupt")) return "big shock open";
+  if (h.includes("relevance-trigger")) return "demo callout (like 'women over 35')";
+  return h.replace("-", " ");
+}
+
+function plainBlock(b: string): string {
+  const map: Record<string, string> = {
+    pain: "pain point",
+    promise: "big promise",
+    curiosity: "curiosity tease",
+    proof: "proof moment",
+    constraints: "scarcity / urgency close",
+  };
+  return map[b] ?? b;
+}
+
 export function mockPitch({
   brand,
   gap,
@@ -17,41 +36,47 @@ export function mockPitch({
 }): string {
   const pattern = analyzeBrand(brand);
   const first = creator.name.split(" ")[0];
-  const styleTag = creator.styleTags[0] ?? "voice";
+  const styleTag = creator.styleTags[0] ?? "my usual style";
+  const contactFirst = brand.contacts[0].name.split(" ")[0] ?? "team";
+  const lastAd = Math.max(4, Math.min(6, brand.bought.length + 3));
 
   if (channel === "email") {
-    return `Subject: A hook ${brand.name} hasn't tested — ${gap.title.toLowerCase()}
+    return `Subject: Idea for ${brand.name} — one angle you haven't tried
 
-Hey ${brand.contacts[0].name.split(" ")[0] ?? "team"} —
+Hey ${contactFirst},
 
-I've been watching ${brand.name}'s creative for the last few months and ran the last ${pattern.avgDaysLive > 0 ? Math.max(4, Math.round(pattern.avgDaysLive / 10)) : 4} campaigns through my own ad audit. Three quick observations:
+I've been watching ${brand.name}'s last ${lastAd} ads closely. Two things jumped out:
 
-— Every one leans on a ${pattern.dominantHook.replace("-", " ")} hook
-— The ${pattern.copyBlocksOveruse.join(" and ") || "same copy blocks"} repeat across all of them
-— ${gap.why}
+— They all open the same way (${plainHook(pattern.dominantHook)}).
+— ${pattern.copyBlocksOveruse.length ? `Every one leans on a strong ${plainBlock(pattern.copyBlocksOveruse[0])} beat.` : "They're all playing in the same lane."}
 
-Here's what I'd pitch: ${gap.concept}
+Here's what I haven't seen you try: ${gap.title.toLowerCase()}. ${gap.concept}
 
-I shoot in ${styleTag} — ${creator.samples[0]?.title ? `"${creator.samples[0].title}"` : "you can see the last three on my grid"} is the closest reference for the format I'd deliver. Rate sits in the $${(creator.rateMin / 1000).toFixed(1)}–$${(creator.rateMax / 1000).toFixed(1)}K band for a 30s master plus two cutdowns.
+I shoot in ${styleTag}. My ${creator.samples[0]?.title ? `"${creator.samples[0].title}"` : "latest video"} is the closest reference for the feel.
 
-If this is interesting, I'll send a full treatment. If it's not the direction, I'll stop here — no follow-ups on autopilot.
+Rate: $${(creator.rateMin / 1000).toFixed(1)}–$${(creator.rateMax / 1000).toFixed(1)}K for a 30s master + 2 cutdowns + raw footage. Happy to send a full treatment if the idea lands.
 
-${first} — ${creator.handle}`;
+If it's not the direction — no worries, no auto follow-ups.
+
+${first}
+${creator.handle}`;
   }
 
   if (channel === "instagram") {
-    return `Hey — ${first} here. Watched ${brand.name}'s last few. Every one leads with a ${pattern.dominantHook.replace("-", " ")} hook which is smart but I've got a pitch you haven't tested:
+    return `hey ${contactFirst.toLowerCase()} — ${first} here.
 
-${gap.title}. ${gap.concept}
+watched ${brand.name}'s last few. every one opens the same way (${plainHook(pattern.dominantHook)}), which works, but here's one i haven't seen you try:
 
-Shoot in ${styleTag}. Would send a full treatment if interesting — say the word.`;
+${gap.title.toLowerCase()}. ${gap.concept}
+
+i shoot ${styleTag}. would send a full treatment if interesting. no pressure.`;
   }
 
-  return `${first} here. I run ${creator.handle} (${creator.styleTags.slice(0, 2).join(" · ")}).
+  return `${first} here — ${creator.handle}. ${creator.styleTags.slice(0, 2).join(", ")}.
 
-Quick pitch: I audited ${brand.name}'s last 4 ads. You've never tested ${gap.title.toLowerCase()}. I'd shoot it as ${gap.concept}
+quick pitch for ${brand.name}: i went through your last ${lastAd} ads. you've never tried ${gap.title.toLowerCase()}. i'd shoot it as ${gap.concept}
 
-Full treatment if this lands. If not — nothing lost, no autoplay follow-ups.`;
+treatment ready if you want it. if not, all good.`;
 }
 
 export type PitchFit = {
