@@ -10,7 +10,8 @@ import {
   Mail,
   Sparkles,
   FileText,
-  DollarSign,
+  ShieldAlert,
+  Receipt,
 } from "lucide-react";
 
 export default function Home() {
@@ -183,7 +184,7 @@ export default function Home() {
           What&rsquo;s inside
         </div>
         <h2 className="display mt-3 text-5xl leading-[0.92] md:text-6xl">
-          Seven things most outreach tools
+          Nine things most outreach tools
           <br />
           <span className="italic">don&rsquo;t do.</span>
         </h2>
@@ -274,7 +275,7 @@ const FEATURES = [
   {
     icon: Sparkles,
     title: "Pitch-fit scoring",
-    body: "Every draft scored against the angle and your style. Below 72? Warning. Below 50? Blocked. Quality enforced — no spray-and-pray.",
+    body: "Every draft scored against the angle and your style. Low scores get a warning with specific reasons. You stay in control of send.",
   },
   {
     icon: Inbox,
@@ -287,6 +288,16 @@ const FEATURES = [
     body: "Pitch accepted? Paste the brief into the concept tool and generate scripts grounded in the brand's winning ads plus niche benchmarks. Outwrite the room.",
   },
   {
+    icon: ShieldAlert,
+    title: "AI deal checker",
+    body: "Paste any brand contract. We flag usage-term inflation, exclusivity traps, whitelist landmines, and scope creep — with counter-language ready to copy.",
+  },
+  {
+    icon: Receipt,
+    title: "Contracts + invoicing built in",
+    body: "Creator-protective contract templates, Stripe-connected invoices, automatic payment reminders. The business side of your business, done.",
+  },
+  {
     icon: Mail,
     title: "Reply intelligence + value-add cadence",
     body: "Replies auto-classified: interested / rate-curious / wrong-fit. Day-4 follow-ups are observations, not nags. Auto-pauses on reply.",
@@ -295,10 +306,5 @@ const FEATURES = [
     icon: TrendingUp,
     title: "Performance learning loop",
     body: "Every send teaches the tool what works for you — which angles, which channels, which brand archetypes reply. Your 50th pitch is sharper than your 1st.",
-  },
-  {
-    icon: DollarSign,
-    title: "Rate anchoring, done right",
-    body: "See what creators in your tier have charged comparable brands. Pitch your rate with confidence and stop underselling.",
   },
 ];

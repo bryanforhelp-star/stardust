@@ -288,6 +288,8 @@ function DraftArea({
   const [editedPitch, setEditedPitch] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [pace, setPace] = useState<Pace>("drip");
+  const [scheduledAt, setScheduledAt] = useState<string>("");
 
   // drive streaming via an interval — setState happens in the callback, not
   // synchronously in the effect body.
@@ -395,31 +397,37 @@ function DraftArea({
 
       <FitPanel fit={fit} />
 
+      {/* Send pacing */}
+      <SendPacing pace={pace} setPace={setPace} scheduledAt={scheduledAt} setScheduledAt={setScheduledAt} />
+
       <div className="flex flex-wrap items-center gap-3">
         <button
-          disabled={fit.verdict === "blocked" || sent}
+          disabled={sent}
           onClick={() => setSent(true)}
           className={cn(
             "inline-flex items-center gap-1.5 rounded-full px-5 py-3 text-[14px] font-medium",
             sent
               ? "bg-good text-paper"
               : fit.verdict === "blocked"
-              ? "cursor-not-allowed bg-line-strong text-smoke"
+              ? "bg-hot text-paper hover:opacity-90"
               : "bg-ink text-paper hover:bg-accent hover:text-accent-ink",
           )}
         >
           {sent ? (
             <>
-              <CheckCircle2 className="size-4" /> Sent to{" "}
-              {brand.contacts[0].name.split(" ")[0]}
+              <CheckCircle2 className="size-4" />{" "}
+              {pace === "now"
+                ? `Sent to ${brand.contacts[0].name.split(" ")[0]}`
+                : `Queued — ${pace === "drip" ? "dripping over 3 days" : "scheduled"}`}
             </>
           ) : fit.verdict === "blocked" ? (
             <>
-              <Shield className="size-4" /> Blocked · score too low
+              <AlertTriangle className="size-4" /> Send anyway · score {fit.score}
             </>
           ) : (
             <>
-              <Send className="size-4" /> Send pitch
+              <Send className="size-4" />
+              {pace === "now" ? " Send pitch" : " Queue pitch"}
             </>
           )}
         </button>
@@ -440,6 +448,71 @@ function DraftArea({
           see full brand intel →
         </Link>
       </div>
+    </div>
+  );
+}
+
+type Pace = "now" | "drip" | "schedule";
+
+function SendPacing({
+  pace,
+  setPace,
+  scheduledAt,
+  setScheduledAt,
+}: {
+  pace: Pace;
+  setPace: (p: Pace) => void;
+  scheduledAt: string;
+  setScheduledAt: (s: string) => void;
+}) {
+  return (
+    <div className="rounded-2xl border border-line-strong bg-paper p-4">
+      <div className="mono mb-2 text-[10px] uppercase tracking-wider text-smoke">
+        Send pacing
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            { id: "now" as const, label: "Send now", note: "Instant" },
+            { id: "drip" as const, label: "Drip", note: "Spaced over 3 days · best for deliverability" },
+            { id: "schedule" as const, label: "Schedule", note: "Pick a send time" },
+          ]
+        ).map(({ id, label, note }) => (
+          <button
+            key={id}
+            onClick={() => setPace(id)}
+            className={cn(
+              "flex flex-col items-start gap-0.5 rounded-xl border px-3 py-2 text-left text-[12.5px]",
+              pace === id
+                ? "border-ink bg-ink text-paper"
+                : "border-line-strong hover:border-ink",
+            )}
+          >
+            <span className="font-medium">{label}</span>
+            <span
+              className={cn(
+                "mono text-[10px]",
+                pace === id ? "text-paper/70" : "text-smoke",
+              )}
+            >
+              {note}
+            </span>
+          </button>
+        ))}
+      </div>
+      {pace === "schedule" ? (
+        <div className="mt-3 flex items-center gap-2 text-[12.5px]">
+          <span className="mono text-[10px] uppercase tracking-wider text-smoke">
+            Send at
+          </span>
+          <input
+            type="datetime-local"
+            value={scheduledAt}
+            onChange={(e) => setScheduledAt(e.target.value)}
+            className="rounded-lg border border-line-strong bg-paper px-2 py-1 outline-none focus:border-ink"
+          />
+        </div>
+      ) : null}
     </div>
   );
 }
