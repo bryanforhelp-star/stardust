@@ -519,6 +519,16 @@ export type PitchAngle =
   | (Gap & { kind: "gap" })
   | (Amplifier & { kind: "amplifier" });
 
+// deterministic hash so each brand rotates to a different first-shown angle
+function brandSeed(id: string): number {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) {
+    h = (h << 5) - h + id.charCodeAt(i);
+    h |= 0;
+  }
+  return Math.abs(h);
+}
+
 export function anglesForBrand(brand: Brand): PitchAngle[] {
   const gaps = gapsForBrand(brand).map((g) => ({ ...g, kind: "gap" as const }));
   const amps = amplifiersForBrand(brand).map((a) => ({
@@ -526,11 +536,15 @@ export function anglesForBrand(brand: Brand): PitchAngle[] {
     kind: "amplifier" as const,
   }));
   // interleave so creators see both kinds
-  const out: PitchAngle[] = [];
+  const interleaved: PitchAngle[] = [];
   const max = Math.max(gaps.length, amps.length);
   for (let i = 0; i < max; i++) {
-    if (gaps[i]) out.push(gaps[i]);
-    if (amps[i]) out.push(amps[i]);
+    if (gaps[i]) interleaved.push(gaps[i]);
+    if (amps[i]) interleaved.push(amps[i]);
   }
-  return out;
+  // rotate deterministically per brand so the top-shown idea varies across
+  // the list — no two adjacent brands share the same first angle
+  if (interleaved.length === 0) return interleaved;
+  const offset = brandSeed(brand.id) % interleaved.length;
+  return [...interleaved.slice(offset), ...interleaved.slice(0, offset)];
 }
