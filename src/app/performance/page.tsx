@@ -4,18 +4,11 @@ import { THREADS, INTENT_META } from "@/lib/fixtures/inbox";
 import { brandById } from "@/lib/fixtures/brands";
 import { NICHE_META } from "@/lib/fixtures/niches";
 import { cn } from "@/lib/cn";
+import { pipelineStats } from "@/lib/stats";
 import { TrendingUp, Zap, Sparkles, ArrowRight } from "lucide-react";
 
 export default function PerformancePage() {
-  const totalSent = THREADS.length;
-  const replied = THREADS.filter(
-    (t) => t.intent !== "pending",
-  ).length;
-  const interested = THREADS.filter(
-    (t) => t.intent === "interested" || t.intent === "rate-curious",
-  ).length;
-  const replyRate = Math.round((replied / totalSent) * 100);
-  const warmRate = Math.round((interested / totalSent) * 100);
+  const { totalSent, replyRate, warmRate, avgTimeToReply } = pipelineStats();
 
   const byGap = groupBy(THREADS, (t) => t.gap);
   const byChannel = groupBy(THREADS, (t) => t.channel);
@@ -45,7 +38,7 @@ export default function PerformancePage() {
         <Stat k="Pitches sent" v={totalSent.toString()} />
         <Stat k="Reply rate" v={`${replyRate}%`} sub="vs. category avg 8%" />
         <Stat k="Warm rate" v={`${warmRate}%`} sub="interested + rate-curious" accent />
-        <Stat k="Avg time to reply" v="37h" sub="last 30 days" />
+        <Stat k="Avg time to reply" v={avgTimeToReply} sub="last 30 days" />
       </div>
 
       {/* Two column — by gap + by channel */}
