@@ -30,14 +30,14 @@ export default function DealCheckerPage() {
         ]}
       />
 
-      <h1 className="display mt-4 text-5xl md:text-6xl leading-[0.95]">
-        Paste any brand contract. <br /> We flag the <span className="italic">traps</span>.
+      <h1 className="mt-4 text-[28px] font-semibold tracking-tight text-ink md:text-[34px]">
+        Deal checker
       </h1>
-      <p className="mt-5 max-w-2xl text-[15px] text-ash">
-        Brand contracts bury the bad stuff in section 8. Our scanner catches
-        the four most common traps — usage-term inflation, exclusivity
-        clauses, uncapped whitelisting, and unlimited revisions — with
-        counter-language you can paste back.
+      <p className="mt-3 max-w-2xl text-[14.5px] text-ash">
+        Paste any brand contract and we&rsquo;ll flag the four most common
+        traps — usage-term inflation, exclusivity clauses, uncapped
+        whitelisting, and unlimited revisions — with counter-language you can
+        paste back.
       </p>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-12">
@@ -102,17 +102,18 @@ export default function DealCheckerPage() {
           {!scanned ? (
             <div className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-line-strong bg-bone p-10 text-center">
               <ShieldAlert className="size-8 text-smoke" />
-              <div className="display text-2xl">Waiting for contract.</div>
+              <div className="text-[15px] font-semibold text-ink">
+                Waiting for a contract
+              </div>
               <p className="text-[13px] text-smoke">
                 Paste or upload on the left, then scan. Flags will show up here.
               </p>
             </div>
           ) : (
             <div className="flex flex-col gap-3">
-              <div className="mono text-[10px] uppercase tracking-wider text-smoke">
+              <h3 className="text-[16px] font-semibold tracking-tight text-ink">
                 Scan results · {sampleFlags.length} flags
-              </div>
-              <h3 className="display text-2xl">What we found.</h3>
+              </h3>
               {sampleFlags.map((f) => (
                 <RiskFlagCard key={f.id} flag={f} />
               ))}

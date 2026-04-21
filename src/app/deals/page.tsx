@@ -89,14 +89,12 @@ export default function DealsPage() {
 
       {/* Needs action */}
       <section className="mt-14">
-        <div className="flex items-center justify-between">
-          <div>
-            <div className="mono text-[10px] uppercase tracking-wider text-smoke">
-              Needs your attention
-            </div>
-            <h2 className="display mt-1 text-3xl">Touch these first.</h2>
-          </div>
-        </div>
+        <h2 className="text-[18px] font-semibold tracking-tight text-ink">
+          Needs your attention
+        </h2>
+        <p className="mt-1 text-[13px] text-smoke">
+          Contracts with flags — these get a look before anything else.
+        </p>
 
         {flagged.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-line-strong bg-bone p-6 text-center text-[13px] text-smoke">
@@ -114,12 +112,14 @@ export default function DealsPage() {
 
       {/* Active deals */}
       <section className="mt-14">
-        <div className="flex items-end justify-between">
+        <div className="flex items-end justify-between gap-4">
           <div>
-            <div className="mono text-[10px] uppercase tracking-wider text-smoke">
-              Active deals · {contracts.length}
-            </div>
-            <h2 className="display mt-1 text-3xl">Every deal in motion.</h2>
+            <h2 className="text-[18px] font-semibold tracking-tight text-ink">
+              Active deals
+            </h2>
+            <p className="mt-1 text-[13px] text-smoke">
+              Every contract in motion. {contracts.length} total.
+            </p>
           </div>
           <Link
             href="/deals/new"
@@ -137,14 +137,12 @@ export default function DealsPage() {
 
       {/* Invoices */}
       <section className="mt-14">
-        <div className="flex items-end justify-between">
-          <div>
-            <div className="mono text-[10px] uppercase tracking-wider text-smoke">
-              Invoices · {INVOICES.length}
-            </div>
-            <h2 className="display mt-1 text-3xl">Payments tracker.</h2>
-          </div>
-        </div>
+        <h2 className="text-[18px] font-semibold tracking-tight text-ink">
+          Invoices
+        </h2>
+        <p className="mt-1 text-[13px] text-smoke">
+          Payments tracker. {INVOICES.length} total.
+        </p>
         <div className="mt-6 overflow-hidden rounded-2xl border border-line-strong">
           <table className="w-full text-[13px]">
             <thead>
@@ -180,13 +178,13 @@ export default function DealsPage() {
 
       {/* Templates */}
       <section className="mt-14">
-        <div className="mono text-[10px] uppercase tracking-wider text-smoke">
-          Templates · start from one
-        </div>
-        <h2 className="display mt-1 text-3xl">Creator-protective defaults.</h2>
-        <p className="mt-2 max-w-2xl text-[13px] text-ash">
-          Each template has usage terms, revision caps, and ownership clauses
-          tuned in your favor. Pick one to open the new-contract flow prefilled.
+        <h2 className="text-[18px] font-semibold tracking-tight text-ink">
+          Contract templates
+        </h2>
+        <p className="mt-1 max-w-2xl text-[13px] text-smoke">
+          Creator-protective defaults — usage terms, revision caps, and
+          ownership clauses tuned in your favor. Pick one to open the
+          new-contract flow prefilled.
         </p>
         <div className="mt-6 grid gap-3 md:grid-cols-2">
           {CONTRACT_TEMPLATES.map((t) => (

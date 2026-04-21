@@ -61,10 +61,10 @@ export default function DashboardPage() {
           <Sparkles className="size-3" />
           Your workspace
         </div>
-        <h1 className="display text-5xl md:text-6xl leading-[0.95]">
-          Good to see you, <span className="italic">{hello}</span>.
+        <h1 className="text-[28px] font-semibold tracking-tight text-ink md:text-[34px]">
+          Welcome back, {hello}.
         </h1>
-        <p className="max-w-2xl text-[15px] text-ash">
+        <p className="max-w-2xl text-[14.5px] text-ash">
           Here&rsquo;s what&rsquo;s in flight across your pitches, replies, and deals.
           Pick a card below to jump in.
         </p>
@@ -89,10 +89,12 @@ export default function DashboardPage() {
 
       {/* Needs your attention */}
       <section className="mt-14">
-        <div className="mono text-[10px] uppercase tracking-wider text-smoke">
+        <h2 className="text-[18px] font-semibold tracking-tight text-ink">
           Needs your attention
-        </div>
-        <h2 className="display mt-1 text-3xl">What to touch today.</h2>
+        </h2>
+        <p className="mt-1 text-[13px] text-smoke">
+          Flagged contracts, overdue invoices, and warm replies waiting on you.
+        </p>
 
         {flagged.length === 0 && overdue.length === 0 && warm.length === 0 ? (
           <div className="mt-6 rounded-2xl border border-dashed border-line-strong bg-bone p-8 text-center text-[13px] text-smoke">
@@ -100,12 +102,53 @@ export default function DashboardPage() {
           </div>
         ) : (
           <div className="mt-6 grid gap-3 lg:grid-cols-3">
-            {/* Flagged contracts */}
+            {/* Replies */}
+            <div className="rounded-2xl border border-line-strong bg-paper p-5">
+              <div className="flex items-center gap-2">
+                <Inbox className="size-4 text-accent" />
+                <span className="mono text-[10px] uppercase tracking-wider text-smoke">
+                  Replies · {na.warmThreads}
+                </span>
+              </div>
+              <div className="mt-3 flex flex-col gap-2">
+                {warm.map((t) => {
+                  const brand = brandById(t.brandId);
+                  const intent = INTENT_META[t.intent];
+                  return (
+                    <Link
+                      key={t.id}
+                      href="/inbox"
+                      className="flex items-center gap-2 rounded-xl border border-line bg-bone p-3 hover:border-ink"
+                    >
+                      <div
+                        className="flex size-7 shrink-0 items-center justify-center rounded-md"
+                        style={{ background: brand?.logoTint }}
+                      >
+                        <span className="mono text-[9px] font-bold text-paper mix-blend-screen">
+                          {brand?.initials}
+                        </span>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-[13px] font-medium">
+                          {brand?.name}
+                        </div>
+                        <div className="mono text-[10px] text-smoke">
+                          {intent.label} · {t.lastActivityHours}h ago
+                        </div>
+                      </div>
+                      <ArrowRight className="size-3.5 text-smoke" />
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Contracts */}
             <div className="rounded-2xl border border-line-strong bg-paper p-5">
               <div className="flex items-center gap-2">
                 <ShieldAlert className="size-4 text-hot" />
                 <span className="mono text-[10px] uppercase tracking-wider text-smoke">
-                  Flagged contracts · {na.flaggedContracts}
+                  Contracts · {na.flaggedContracts}
                 </span>
               </div>
               <div className="mt-3 flex flex-col gap-2">
@@ -142,12 +185,12 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Overdue invoices */}
+            {/* Invoices */}
             <div className="rounded-2xl border border-line-strong bg-paper p-5">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="size-4 text-hot" />
                 <span className="mono text-[10px] uppercase tracking-wider text-smoke">
-                  Overdue invoices · {na.overdueInvoices}
+                  Invoices · {na.overdueInvoices}
                 </span>
               </div>
               <div className="mt-3 flex flex-col gap-2">
@@ -180,57 +223,18 @@ export default function DashboardPage() {
                 )}
               </div>
             </div>
-
-            {/* Warm replies */}
-            <div className="rounded-2xl border border-line-strong bg-paper p-5">
-              <div className="flex items-center gap-2">
-                <Inbox className="size-4 text-accent" />
-                <span className="mono text-[10px] uppercase tracking-wider text-smoke">
-                  Warm replies · {na.warmThreads}
-                </span>
-              </div>
-              <div className="mt-3 flex flex-col gap-2">
-                {warm.map((t) => {
-                  const brand = brandById(t.brandId);
-                  const intent = INTENT_META[t.intent];
-                  return (
-                    <Link
-                      key={t.id}
-                      href="/inbox"
-                      className="flex items-center gap-2 rounded-xl border border-line bg-bone p-3 hover:border-ink"
-                    >
-                      <div
-                        className="flex size-7 shrink-0 items-center justify-center rounded-md"
-                        style={{ background: brand?.logoTint }}
-                      >
-                        <span className="mono text-[9px] font-bold text-paper mix-blend-screen">
-                          {brand?.initials}
-                        </span>
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="truncate text-[13px] font-medium">
-                          {brand?.name}
-                        </div>
-                        <div className="mono text-[10px] text-smoke">
-                          {intent.label} · {t.lastActivityHours}h ago
-                        </div>
-                      </div>
-                      <ArrowRight className="size-3.5 text-smoke" />
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
           </div>
         )}
       </section>
 
       {/* Quick actions */}
       <section className="mt-14">
-        <div className="mono text-[10px] uppercase tracking-wider text-smoke">
+        <h2 className="text-[18px] font-semibold tracking-tight text-ink">
           Quick actions
-        </div>
-        <h2 className="display mt-1 text-3xl">Start something.</h2>
+        </h2>
+        <p className="mt-1 text-[13px] text-smoke">
+          Start a pitch, generate concepts, or run a contract through the scanner.
+        </p>
         <div className="mt-6 grid gap-3 md:grid-cols-3">
           <ActionCard
             href="/pitch/new"
@@ -258,10 +262,12 @@ export default function DashboardPage() {
 
       {/* Your workspace */}
       <section className="mt-14">
-        <div className="mono text-[10px] uppercase tracking-wider text-smoke">
+        <h2 className="text-[18px] font-semibold tracking-tight text-ink">
           Your workspace
-        </div>
-        <h2 className="display mt-1 text-3xl">Jump in.</h2>
+        </h2>
+        <p className="mt-1 text-[13px] text-smoke">
+          Every area of the app, in one list.
+        </p>
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <ActionCard
             href="/brands"

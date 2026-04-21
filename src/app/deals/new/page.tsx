@@ -104,8 +104,8 @@ function NewContractFlow() {
           { label: "New contract" },
         ]}
       />
-      <h1 className="display mt-4 text-4xl md:text-5xl leading-[0.95]">
-        Draft a new contract.
+      <h1 className="mt-4 text-[26px] font-semibold tracking-tight text-ink md:text-[30px]">
+        New contract
       </h1>
 
       {/* Stepper */}
@@ -169,11 +169,10 @@ function NewContractFlow() {
 function StepTemplate({ onPick }: { onPick: (id: string | null) => void }) {
   return (
     <div>
-      <div className="mono text-[10px] uppercase tracking-wider text-smoke">
-        Step 1 · template
-      </div>
-      <h2 className="display mt-1 text-2xl">Pick a starting shape.</h2>
-      <p className="mt-2 max-w-xl text-[13px] text-ash">
+      <h2 className="text-[18px] font-semibold tracking-tight text-ink">
+        Step 1 · Pick a template
+      </h2>
+      <p className="mt-1 max-w-xl text-[13px] text-smoke">
         Each template is creator-protective by default — usage caps, revision
         limits, ownership clauses. You can tweak everything in the next step.
       </p>
@@ -222,16 +221,15 @@ function StepDetails({
 }) {
   return (
     <div>
-      <div className="mono text-[10px] uppercase tracking-wider text-smoke">
-        Step 2 · details
-      </div>
-      <h2 className="display mt-1 text-2xl">Fill the blanks.</h2>
+      <h2 className="text-[18px] font-semibold tracking-tight text-ink">
+        Step 2 · Details
+      </h2>
       {template ? (
-        <p className="mt-2 text-[12.5px] text-smoke">
+        <p className="mt-1 text-[13px] text-smoke">
           Starting from <span className="font-medium text-ink">{template.name}</span>. Tweak anything below.
         </p>
       ) : (
-        <p className="mt-2 text-[12.5px] text-smoke">Blank contract — define it yourself.</p>
+        <p className="mt-1 text-[13px] text-smoke">Blank contract — define it yourself.</p>
       )}
 
       <div className="mt-8 grid gap-6 md:grid-cols-2">
@@ -365,10 +363,12 @@ function StepPreview({
 
   return (
     <div>
-      <div className="mono text-[10px] uppercase tracking-wider text-smoke">
-        Step 3 · preview &amp; send
-      </div>
-      <h2 className="display mt-1 text-2xl">Look it over.</h2>
+      <h2 className="text-[18px] font-semibold tracking-tight text-ink">
+        Step 3 · Preview &amp; send
+      </h2>
+      <p className="mt-1 text-[13px] text-smoke">
+        Review the draft and the auto risk scan. Send when it looks right.
+      </p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-5">
         <div className="lg:col-span-3">

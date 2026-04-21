@@ -34,13 +34,12 @@ export default function LoginPage() {
           <Sparkles className="size-3" />
           Demo mode
         </div>
-        <h1 className="display text-5xl md:text-6xl leading-[0.95]">
-          Step <span className="italic">into</span> Stardust.
+        <h1 className="text-[30px] font-semibold tracking-tight text-ink md:text-[36px]">
+          Log in to Stardust
         </h1>
-        <p className="mt-5 text-[15px] text-ash">
-          This is a prototype. Any email gets you in — we&rsquo;re not sending
-          anything, not storing anything server-side. Your session lives in
-          your browser until you log out.
+        <p className="mt-3 text-[14.5px] text-ash">
+          This is a prototype. Any email gets you in — nothing is stored
+          server-side. Your session lives in your browser until you log out.
         </p>
 
         <form onSubmit={onSubmit} className="mt-8 flex flex-col gap-3">
