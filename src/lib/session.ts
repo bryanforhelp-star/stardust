@@ -36,6 +36,8 @@ export function useSession(): { session: Session | null; mounted: boolean } {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    // One-time mount flip so SSR/client markup matches before reading localStorage.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSessionState(getSession());
     setMounted(true);
 

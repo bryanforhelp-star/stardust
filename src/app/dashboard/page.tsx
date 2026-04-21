@@ -13,10 +13,7 @@ import {
   ShieldAlert,
   AlertTriangle,
   ArrowRight,
-  Zap,
   Receipt,
-  Eye,
-  Send,
 } from "lucide-react";
 import { useSession } from "@/lib/session";
 import { needsAction, pipelineStats } from "@/lib/stats";
