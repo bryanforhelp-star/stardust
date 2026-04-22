@@ -13,6 +13,7 @@ import { useDealsStore } from "@/lib/stores/deals";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { RiskFlagCard } from "@/components/deals/risk-flag-card";
 import { ContractDocument } from "@/components/deals/contract-document";
+import { Dialog } from "@/components/dialog";
 import { cn } from "@/lib/cn";
 import {
   FileText,
@@ -23,6 +24,7 @@ import {
   Check,
   Send,
   ShieldAlert,
+  Eye,
 } from "lucide-react";
 
 type Step = 1 | 2 | 3;
@@ -168,6 +170,10 @@ function NewContractFlow() {
 }
 
 function StepTemplate({ onPick }: { onPick: (id: string | null) => void }) {
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const previewing = CONTRACT_TEMPLATES.find((t) => t.id === previewId);
+  const sampleBrand = BRANDS[0];
+
   return (
     <div>
       <h2 className="text-[18px] font-semibold tracking-tight text-ink">
@@ -175,23 +181,41 @@ function StepTemplate({ onPick }: { onPick: (id: string | null) => void }) {
       </h2>
       <p className="mt-1 max-w-xl text-[13px] text-smoke">
         Each template is creator-protective by default — usage caps, revision
-        limits, ownership clauses. You can tweak everything in the next step.
+        limits, ownership clauses. Preview the full contract, or pick one to
+        tweak in the next step.
       </p>
 
       <div className="mt-6 grid gap-3 md:grid-cols-2">
         {CONTRACT_TEMPLATES.map((t) => (
-          <button
+          <div
             key={t.id}
-            onClick={() => onPick(t.id)}
-            className="bump flex flex-col gap-1.5 rounded-2xl border border-line-strong bg-paper p-5 text-left hover:border-ink"
+            className="bump flex flex-col gap-3 rounded-2xl border border-line-strong bg-paper p-5"
           >
-            <div className="flex items-center gap-2">
-              <FileText className="size-3.5 text-accent" />
-              <span className="text-[14px] font-semibold">{t.name}</span>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <FileText className="size-3.5 text-accent" />
+                <span className="text-[14px] font-semibold">{t.name}</span>
+              </div>
             </div>
             <div className="text-[12.5px] text-ash">{t.description}</div>
-            <div className="mono mt-1 text-[10px] text-smoke">{t.usage}</div>
-          </button>
+            <div className="mono text-[10px] text-smoke">{t.usage}</div>
+            <div className="mt-2 flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onPick(t.id)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-ink px-3.5 py-1.5 text-[12px] font-medium text-paper hover:bg-accent hover:text-accent-ink"
+              >
+                Use this template <ArrowRight className="size-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewId(t.id)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-line-strong bg-paper px-3.5 py-1.5 text-[12px] hover:border-ink"
+              >
+                <Eye className="size-3" /> Preview contract
+              </button>
+            </div>
+          </div>
         ))}
       </div>
 
@@ -201,6 +225,60 @@ function StepTemplate({ onPick }: { onPick: (id: string | null) => void }) {
       >
         Start blank
       </button>
+
+      <Dialog
+        open={!!previewing}
+        onClose={() => setPreviewId(null)}
+        title={previewing ? `${previewing.name} · sample contract` : ""}
+        footer={
+          <>
+            <button
+              type="button"
+              onClick={() => setPreviewId(null)}
+              className="inline-flex items-center rounded-full border border-line-strong bg-paper px-4 py-1.5 text-[13px] hover:border-ink"
+            >
+              Close
+            </button>
+            {previewing ? (
+              <button
+                type="button"
+                onClick={() => {
+                  const id = previewing.id;
+                  setPreviewId(null);
+                  onPick(id);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-1.5 text-[13px] font-medium text-paper hover:bg-accent hover:text-accent-ink"
+              >
+                Use this template <ArrowRight className="size-3" />
+              </button>
+            ) : null}
+          </>
+        }
+      >
+        {previewing ? (
+          <div className="flex flex-col gap-3">
+            <p className="text-[12.5px] text-smoke">
+              Sample populated with{" "}
+              <span className="font-medium text-ink">{sampleBrand?.name}</span> and a
+              representative fee. Brand, amount, and details become editable in the
+              next step.
+            </p>
+            <ContractDocument
+              draft={{
+                brandId: sampleBrand?.id ?? "",
+                title: `${sampleBrand?.name ?? "Brand"} — ${previewing.name}`,
+                amount: 2400,
+                usage: previewing.usage,
+                deliverables: previewing.deliverables,
+                template: previewing.id,
+              }}
+              brand={sampleBrand}
+              effectiveDateLabel="Sample"
+              showSignatureBlock={false}
+            />
+          </div>
+        ) : null}
+      </Dialog>
     </div>
   );
 }
