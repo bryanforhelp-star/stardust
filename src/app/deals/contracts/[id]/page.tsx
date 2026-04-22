@@ -10,6 +10,7 @@ import { useDealsStore, findMergedContract } from "@/lib/stores/deals";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { StatusChip } from "@/components/deals/status-chip";
 import { RiskFlagCard } from "@/components/deals/risk-flag-card";
+import { ContractDocument } from "@/components/deals/contract-document";
 import { cn } from "@/lib/cn";
 import {
   ShieldAlert,
@@ -146,30 +147,25 @@ export default function ContractDetailPage({
       </div>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-12">
-        {/* Metadata */}
-        <div className="lg:col-span-7">
-          <div className="rounded-3xl border border-line-strong bg-paper p-6">
-            <div className="mono text-[10px] uppercase tracking-wider text-smoke">
-              Terms
-            </div>
-            <h2 className="mt-1 text-[18px] font-semibold">What&rsquo;s in this deal.</h2>
-            <dl className="mt-6 flex flex-col gap-4">
-              <Row k="Usage" v={contract.usage} />
-              <Row
-                k="Deliverables"
-                v={
-                  <ul className="list-disc pl-4">
-                    {contract.deliverables.map((d, i) => (
-                      <li key={i}>{d}</li>
-                    ))}
-                  </ul>
-                }
-              />
-              {contract.template ? (
-                <Row k="Template" v={contract.template} />
-              ) : null}
-            </dl>
-          </div>
+        {/* Full contract document */}
+        <div className="lg:col-span-8">
+          <ContractDocument
+            draft={{
+              brandId: contract.brandId,
+              title: contract.title,
+              amount: contract.amount,
+              usage: contract.usage,
+              deliverables: contract.deliverables,
+              template: contract.template,
+            }}
+            brand={brand}
+            showSignatureBlock={contract.status !== "signed"}
+            effectiveDateLabel={
+              contract.sentDaysAgo === 0
+                ? "drafting"
+                : `${contract.sentDaysAgo} days ago`
+            }
+          />
 
           <div className="mt-6 flex flex-wrap gap-2">
             <button
@@ -198,8 +194,8 @@ export default function ContractDetailPage({
         </div>
 
         {/* Risk flags */}
-        <div className="lg:col-span-5">
-          <div className="rounded-3xl border border-line-strong bg-bone p-5">
+        <div className="lg:col-span-4">
+          <div className="sticky top-20 rounded-3xl border border-line-strong bg-bone p-5">
             <div className="flex items-center gap-2">
               <ShieldAlert
                 className={cn(
@@ -245,13 +241,3 @@ export default function ContractDetailPage({
   );
 }
 
-function Row({ k, v }: { k: string; v: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-3 gap-4 border-t border-line pt-4 first:border-0 first:pt-0">
-      <dt className="mono text-[10.5px] uppercase tracking-wider text-smoke">
-        {k}
-      </dt>
-      <dd className="col-span-2 text-[13px] text-ink">{v}</dd>
-    </div>
-  );
-}

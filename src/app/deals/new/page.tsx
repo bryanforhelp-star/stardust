@@ -12,6 +12,7 @@ import { BRANDS } from "@/lib/fixtures/brands";
 import { useDealsStore } from "@/lib/stores/deals";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { RiskFlagCard } from "@/components/deals/risk-flag-card";
+import { ContractDocument } from "@/components/deals/contract-document";
 import { cn } from "@/lib/cn";
 import {
   FileText,
@@ -372,48 +373,11 @@ function StepPreview({
 
       <div className="mt-6 grid gap-6 lg:grid-cols-5">
         <div className="lg:col-span-3">
-          <div className="rounded-3xl border border-line-strong bg-paper p-6">
-            <div className="flex items-center gap-3">
-              <div
-                className="flex size-10 items-center justify-center rounded-lg"
-                style={{ background: brand?.logoTint }}
-              >
-                <span className="mono text-[10px] font-bold text-paper mix-blend-screen">
-                  {brand?.initials}
-                </span>
-              </div>
-              <div className="flex-1">
-                <div className="mono text-[10px] uppercase tracking-wider text-smoke">
-                  Contract draft
-                </div>
-                <div className="text-[15px] font-semibold">{draft.title || "Untitled deal"}</div>
-              </div>
-              <div className="display text-2xl">
-                ${draft.amount.toLocaleString()}
-              </div>
-            </div>
-
-            <dl className="mt-6 grid gap-3 text-[13px]">
-              <Row k="Brand" v={brand?.name ?? "—"} />
-              <Row k="Usage" v={draft.usage} />
-              <Row
-                k="Deliverables"
-                v={
-                  <ul className="list-disc pl-4">
-                    {draft.deliverables
-                      .filter((d) => d.trim())
-                      .map((d, i) => (
-                        <li key={i}>{d}</li>
-                      ))}
-                  </ul>
-                }
-              />
-            </dl>
-          </div>
+          <ContractDocument draft={draft} brand={brand} />
         </div>
 
         <div className="lg:col-span-2">
-          <div className="rounded-3xl border border-line-strong bg-bone p-5">
+          <div className="sticky top-20 rounded-3xl border border-line-strong bg-bone p-5">
             <div className="flex items-center gap-2">
               <ShieldAlert className="size-4 text-accent" />
               <div className="mono text-[10px] uppercase tracking-wider text-accent">
@@ -481,17 +445,6 @@ function Field({
       </span>
       {children}
     </label>
-  );
-}
-
-function Row({ k, v }: { k: string; v: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-3 gap-4 border-t border-line pt-3 first:border-0 first:pt-0">
-      <dt className="mono text-[10.5px] uppercase tracking-wider text-smoke">
-        {k}
-      </dt>
-      <dd className="col-span-2 text-[13px] text-ink">{v}</dd>
-    </div>
   );
 }
 
